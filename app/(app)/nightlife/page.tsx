@@ -45,14 +45,14 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
   );
 
   return (
-    <div className="pt-4">
+    <div className="mx-auto max-w-5xl pt-4 md:pt-10">
       {vip === "welcome" && (
         <p role="status" className="mb-4 rounded-2xl bg-sticker p-4 font-semibold">Bienvenue dans Studeals+. Tout est débloqué.</p>
       )}
 
-      <section aria-label="Météo des soirées" className="rounded-3xl bg-ink p-5 text-white">
+      <section aria-label="Météo des soirées" className="rounded-3xl bg-ink p-5 text-white md:p-10">
         <p className="text-sm text-white/70">Ce soir à {city.name}</p>
-        <p className="font-display mt-1 text-4xl font-extrabold">{w.label}</p>
+        <p className="font-display mt-1 text-4xl font-extrabold md:text-7xl">{w.label}</p>
         <div className="mt-3 flex gap-1.5" aria-hidden>
           {[0, 1, 2].map((i) => (
             <span key={i} className={`h-2 flex-1 rounded-full ${i < w.level ? "bg-sticker" : "bg-white/15"}`} />
@@ -62,7 +62,7 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
         <p className="mt-1 text-xs text-white/50">{Number(total ?? 0)} personnes ont annoncé leur soirée. Anonyme.</p>
       </section>
 
-      <h2 className="font-display mt-8 text-2xl font-bold">Bars partenaires</h2>
+      <h2 className="font-display mt-8 text-2xl font-bold md:mt-12 md:text-3xl">Bars partenaires</h2>
       {!venues?.length && (
         <div className="mt-3 rounded-2xl bg-white p-5">
           <p className="font-semibold">Pas encore de bar partenaire à {city.name}.</p>
@@ -70,12 +70,12 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
           <a href="/partenaires" className="mt-3 inline-block rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white">Devenir partenaire</a>
         </div>
       )}
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-3 grid gap-3 md:grid-cols-2 md:gap-5">
         {(venues ?? []).map((v) => {
           const venueDeals = (deals ?? []).filter((d: { venue_id: string }) => d.venue_id === v.id) as { label: string; valid_on: string | null }[];
           const nbDeals = dealCountBy.get(v.id) ?? 0;
           return (
-            <li key={v.id} className="rounded-2xl bg-white p-4">
+            <li key={v.id} className="rounded-2xl bg-white p-4 md:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-semibold">{v.name}</p>
@@ -110,12 +110,14 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
       </ul>
 
       {!premium && !!venues?.length && (
-        <section className="sticky bottom-16 mt-6 rounded-3xl bg-white p-5 shadow-[0_-8px_24px_#1a1b4b14]">
-          <p className="font-display text-xl font-bold">Vois où sont les autres avant de sortir</p>
-          <p className="mb-4 mt-1 text-sm text-ink-soft">
-            Affluence bar par bar et réductions partenaires. Résiliable à tout moment.
-          </p>
-          {session ? <VipButton /> : <LoginButton reason="Connecte-toi pour passer Studeals+." />}
+        <section className="sticky bottom-16 mt-6 rounded-3xl bg-white p-5 shadow-[0_-8px_24px_#1a1b4b14] md:bottom-6 md:mx-auto md:flex md:max-w-3xl md:items-center md:gap-8 md:p-6">
+          <div className="md:flex-1">
+            <p className="font-display text-xl font-bold">Vois où sont les autres avant de sortir</p>
+            <p className="mb-4 mt-1 text-sm text-ink-soft md:mb-0">
+              Affluence bar par bar et réductions partenaires. Résiliable à tout moment.
+            </p>
+          </div>
+          <div className="md:w-80">{session ? <VipButton /> : <LoginButton reason="Connecte-toi pour passer Studeals+." />}</div>
         </section>
       )}
     </div>

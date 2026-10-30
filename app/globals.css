@@ -27,3 +27,33 @@ body {
     to   { opacity: 1; transform: translateY(0)     rotate(var(--r, 0deg)) scale(1); }
   }
 }
+
+/* ---------- Landing : une séquence d'entrée orchestrée + la bande défilante ---------- */
+.dot-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 13%, transparent) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pop-in { animation: pop-in 520ms cubic-bezier(.2,.9,.3,1.25) both; }
+  @keyframes pop-in {
+    from { opacity: 0; transform: translateY(14px) scale(.92); }
+    to   { opacity: 1; transform: none; }
+  }
+  .stamp { animation: stamp 480ms cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes stamp {
+    from { opacity: 0; transform: rotate(-6deg) scale(1.6); }
+    to   { opacity: 1; transform: rotate(-6deg) scale(1); }
+  }
+  .marquee-track { animation: marquee 48s linear infinite; }
+  .marquee:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .pulse-dot { animation: pulse-dot 1.6s ease-out infinite; }
+  @keyframes pulse-dot {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-signal) 70%, transparent); }
+    100% { box-shadow: 0 0 0 10px transparent; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; }
+}

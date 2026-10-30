@@ -5,7 +5,8 @@ Next.js 15 (App Router) · Supabase (Auth, Postgres, RLS, Realtime, Storage) · 
 ## Fonctionnalités
 | Module | Pages | Détails |
 |---|---|---|
-| Landing + PWA | `/` | Sélecteur de ville persistant, vidéo d'installation, manifeste, service worker, page hors-ligne |
+| Landing | `/` | Hero animé (aperçu interactif qui suit la souris, notifications), bande défilante, 3 règles, chiffres (faits vérifiables, voir `STATS`), récit du séquestre au scroll, grille des 4 univers, installation PWA, appel final, footer légal. Animations coupées si « réduire les animations » est activé |
+| PWA | `/` | Sélecteur de ville persistant, vidéo d'installation, manifeste, service worker, page hors-ligne |
 | Auth + Badge | `/auth/login`, `/auth/verify` | Lien magique email ou OTP SMS. Badge via Stripe Identity (pièce + selfie) ; âge 18-25 lu sur la pièce |
 | Marketplace | `/marketplace`, `/new`, `/[id]` | Filtres, recherche, tag « À liquider », photos, position approximative (~100 m) |
 | Coloc | catégorie `room_match` | Mise en relation uniquement, avertissements légaux, pas de paiement in-app |
@@ -36,9 +37,25 @@ Next.js 15 (App Router) · Supabase (Auth, Postgres, RLS, Realtime, Storage) · 
    Node.js 20 ou plus est requis (`node -v` pour vérifier).
 4. L'onglet **Exécuter et déboguer** propose aussi « Next.js : serveur de dev » et « Stripe : écouter les webhooks ».
 
+## Responsive
+- **Mobile** : colonne unique, menu de navigation en bas.
+- **PC (≥ 768 px)** : liens dans l'en-tête, menu du bas masqué ; trouvailles jusqu'à 4 colonnes, fiche annonce et missions
+  en 2 colonnes, soirées en grille. Formulaires, compte et messages restent en colonne étroite (`app/(app)/(narrow)`).
+
+## Mode démo (temporaire)
+La connexion et l'inscription ne bloquent jamais : champs vides, clés Supabase absentes ou erreur Supabase,
+l'utilisateur est connecté avec une **session locale fictive** (cookie `studeals_demo`, 7 jours).
+- Un bandeau jaune « Mode démo » s'affiche sous l'en-tête.
+- La session démo n'a **aucun droit réel** : les routes API de paiement, Stripe, compte et admin répondent
+  « Mode démo : cette action nécessite un vrai compte » (403). Rien n'est écrit en base.
+- Si Supabase est configuré et que les identifiants sont bons, c'est la vraie session qui est utilisée.
+- **Pour le désactiver** : `NEXT_PUBLIC_DEMO_AUTH=false` dans les variables d'environnement Vercel, puis redéployer.
+- Code concerné : `lib/demo-auth.ts`, `lib/auth-client.ts`, `components/LoginForm.tsx`, `app/api/auth/demo/route.ts`,
+  `getSessionUser()` dans `lib/supabase/server.ts`.
+
 ## Mise en route
 1. `npm install` puis `cp .env.example .env.local`.
-2. **Supabase** : appliquer les migrations `0001` à `0004` dans l'ordre.
+2. **Supabase** : appliquer les migrations `0001` à `0005` dans l'ordre.
    - Auth > Email : dans le modèle « Magic Link », afficher le code `{{ .Token }}` (la connexion se fait
      par code à 6 chiffres, sans quitter la page).
    - Auth > Providers > Phone : brancher un fournisseur SMS (Twilio, MessageBird…).
@@ -86,4 +103,3 @@ Next.js 15 (App Router) · Supabase (Auth, Postgres, RLS, Realtime, Storage) · 
 - **Bars partenaires** : aucun lieu n'est pré-rempli. Démarcher les bars, les faire candidater sur `/partenaires`,
   signer un accord écrit (offre, durée, droit d'usage du nom et du logo), puis valider dans `/admin`.
 - Lydia n'est pas proposé par Stripe : seuls CB, Apple Pay et Google Pay sont actifs.
-# studeals

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { notifyAdmins } from "@/lib/notify";
 import { REPORT_REASONS } from "@/lib/legal";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 const Body = z.object({
   targetType: z.enum(["listing", "gig", "user", "message"]),
@@ -13,7 +13,8 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi pour signaler.", 401);
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return jsonError("Choisis un motif.");

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/supabase/server";
+import { getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { loadTx } from "@/lib/escrow-actions";
 import { notify, notifyAdmins } from "@/lib/notify";
 import { DISPUTE_REASONS } from "@/lib/legal";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 const Body = z.object({
   transactionId: z.string().uuid(),
@@ -15,7 +15,8 @@ const Body = z.object({
 
 /** « Signaler un problème » : gèle la transaction jusqu'à la décision de l'équipe. */
 export async function POST(req: Request) {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   const me = session.profile.id;
 

@@ -1,11 +1,9 @@
-export const dynamic = 'force-dynamic';
-
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe } from "@/lib/stripe";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 const Body = z.object({ confirm: z.literal("SUPPRIMER") });
 
@@ -15,7 +13,8 @@ const Body = z.object({ confirm: z.literal("SUPPRIMER") });
  * donc le profil est anonymisé plutôt qu'effacé, et la connexion est bloquée.
  */
 export async function POST(req: Request) {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   const { profile } = session;
   if (!Body.safeParse(await req.json().catch(() => null)).success) return jsonError("Tape SUPPRIMER pour confirmer.");

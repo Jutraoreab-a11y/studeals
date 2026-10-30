@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/supabase/server";
+import { getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { LEGAL_VERSION } from "@/lib/legal";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 /** Trace horodatée de l'acceptation des CGU (preuve du consentement). */
 export async function POST() {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   await supabaseAdmin
     .from("users")

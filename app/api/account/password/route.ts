@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient as createPlainClient } from "@supabase/supabase-js";
-import { createClient, getSessionUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PASSWORD_RULE } from "@/lib/profile";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 const Body = z.object({
   current: z.string().max(72).optional(),
@@ -16,7 +16,8 @@ const Body = z.object({
  * S'il en existe déjà un, l'ancien est vérifié côté serveur avant tout changement.
  */
 export async function POST(req: Request) {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   const { profile } = session;
 

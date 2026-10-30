@@ -1,9 +1,10 @@
-import { createClient, getSessionUser } from "@/lib/supabase/server";
-import { jsonError } from "@/lib/api";
+import { createClient, getSessionUser, isDemoSession } from "@/lib/supabase/server";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 /** RGPD, droit d'accès et de portabilité : toutes les données du compte en JSON. */
 export async function GET() {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   const { profile } = session;
   const supabase = await createClient(); // RLS : uniquement ce que la personne a le droit de voir

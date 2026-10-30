@@ -185,6 +185,55 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
     ),
   },
 
+  litiges: {
+    title: "Remboursements et litiges",
+    updated: "1er octobre 2026",
+    body: (
+      <>
+        <H>Le principe : ton argent est bloqué</H>
+        <P>
+          Quand tu paies une annonce ou une mission, l&apos;argent n&apos;est pas versé tout de suite. Il reste bloqué
+          chez notre prestataire de paiement Stripe jusqu&apos;à ce que tu donnes ton code à 4 chiffres au vendeur ou à
+          la personne qui réalise la mission.
+        </P>
+        <H>Remboursement automatique</H>
+        <P>
+          Sans code saisi ni litige ouvert dans les 14 jours suivant le paiement, tu es remboursé·e intégralement, sur le
+          moyen de paiement utilisé. Un rappel est envoyé aux deux parties au 7e jour. Si deux personnes paient le même
+          objet au même moment, la seconde est remboursée immédiatement.
+        </P>
+        <H>Ouvrir un litige</H>
+        <P>
+          Tant que l&apos;argent est bloqué, l&apos;acheteur comme le vendeur peut utiliser « Signaler un problème » sur
+          la page de la transaction : personne au rendez-vous, objet non conforme ou endommagé, code non donné, mission non
+          réalisée. Le code est suspendu et l&apos;argent reste bloqué pendant l&apos;examen.
+        </P>
+        <H>La décision</H>
+        <P>
+          L&apos;équipe Studeals peut demander des photos ou des échanges de messages, puis rend une décision motivée, en
+          général sous 72 heures : remboursement de l&apos;acheteur, paiement du vendeur, ou reprise normale de la
+          transaction si le litige n&apos;est pas fondé. Les deux parties reçoivent la décision par notification et
+          email.
+        </P>
+        <H>Délais de remboursement</H>
+        <P>
+          Un remboursement apparaît en général sous 5 à 10 jours ouvrés sur ton compte, selon ta banque. La commission
+          Studeals n&apos;est jamais prélevée sur une transaction remboursée.
+        </P>
+        <H>Studeals+</H>
+        <P>
+          L&apos;abonnement se résilie à tout moment depuis Paramètres. Tu disposes de 14 jours de rétractation après la
+          souscription : voir les <a href="/legal/cgv" className="underline">CGV Studeals+</a>.
+        </P>
+        <H>Et après ?</H>
+        <P>
+          Si la décision ne te convient pas, écris à [EMAIL SUPPORT]. Tu peux aussi saisir gratuitement le médiateur de la
+          consommation [NOM ET COORDONNÉES] ou les tribunaux compétents.
+        </P>
+      </>
+    ),
+  },
+
   cgv: {
     title: "Conditions générales de vente — Studeals+",
     updated: "1er octobre 2026",

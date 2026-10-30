@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSessionUser } from "@/lib/supabase/server";
+import { getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getOrCreateCustomer } from "@/lib/stripe";
 import { createEscrowPayment } from "@/lib/payments";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 const Body = z.object({ listingId: z.string().uuid() });
 
 export async function POST(req: Request) {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi pour acheter.", 401);
   const { profile } = session;
   if (!profile.is_verified) return jsonError("Badge de Confiance requis pour acheter.", 403);

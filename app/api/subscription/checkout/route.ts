@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/supabase/server";
+import { getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe, getOrCreateCustomer } from "@/lib/stripe";
-import { jsonError } from "@/lib/api";
+import { jsonError, demoBlocked } from "@/lib/api";
 
 /** Checkout Session Stripe Billing — Studeals+ à 4,99 €/mois. */
 export async function POST() {
-  const session = await getSessionUser();
+  const session = await getSessionUser({ allowDemo: false });
+  if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   const { profile } = session;
   if (profile.is_premium) return jsonError("Tu es déjà Studeals+.", 409);

@@ -15,6 +15,8 @@ export type HeaderUser = {
   verified: boolean;
   isAdmin: boolean;
   unread: number;
+  /** Session locale fictive (mode démo) : aucune action réelle possible. */
+  demo: boolean;
 };
 
 export function maskPhone(phone: string | null) {

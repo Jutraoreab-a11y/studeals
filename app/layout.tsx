@@ -30,19 +30,28 @@ async function loadHeaderUser(): Promise<HeaderUser | null> {
   const session = await getSessionUser();
   if (!session) return null;
   const { profile } = session;
-  const supabase = await createClient();
-  const { count } = await supabase
-    .from("messages")
-    .select("id", { count: "exact", head: true })
-    .eq("recipient_id", profile.id)
-    .is("read_at", null);
+  let count = 0;
+  if (!session.demo) {
+    try {
+      const supabase = await createClient();
+      const res = await supabase
+        .from("messages")
+        .select("id", { count: "exact", head: true })
+        .eq("recipient_id", profile.id)
+        .is("read_at", null);
+      count = res.count ?? 0;
+    } catch {
+      count = 0;
+    }
+  }
   return {
     name: displayName(profile),
     email: profile.email,
     avatarUrl: profile.avatar_url,
     verified: profile.is_verified,
     isAdmin: profile.is_admin,
-    unread: count ?? 0,
+    unread: count,
+    demo: session.demo,
   };
 }
 
@@ -56,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="font-sans antialiased min-h-dvh">
         <LoginProvider>
           <Header city={city} user={user} />
-          <main className="mx-auto max-w-xl px-4 pb-28">{children}</main>
+          <main className="pb-28 md:pb-0">{children}</main>
           <BottomNav />
         </LoginProvider>
         <RegisterSW />

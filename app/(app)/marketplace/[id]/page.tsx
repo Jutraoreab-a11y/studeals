@@ -26,8 +26,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const isRoom = listing.category === "room_match";
 
   return (
-    <article className="pt-2">
-      <div className="-mx-4 flex snap-x snap-mandatory overflow-x-auto">
+    <article className="mx-auto max-w-5xl pt-2 md:pt-10">
+      <div className="md:grid md:grid-cols-[1.1fr_1fr] md:gap-12">
+        <div className="md:sticky md:top-24 md:self-start">
+      <div className="-mx-4 flex snap-x snap-mandatory overflow-x-auto md:mx-0 md:rounded-3xl">
         {(listing.images.length ? listing.images : [null]).map((src, i) => (
           <div key={i} className="aspect-square w-full shrink-0 snap-center bg-white">
             {src ? (
@@ -40,8 +42,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         ))}
       </div>
 
-      <div className="mt-4 flex items-start justify-between gap-4">
-        <h1 className="font-display text-2xl font-extrabold leading-tight">{listing.title}</h1>
+        </div>
+        <div>
+      <div className="mt-4 flex items-start justify-between gap-4 md:mt-0">
+        <h1 className="font-display text-2xl font-extrabold leading-tight md:text-4xl">{listing.title}</h1>
         <span className="shrink-0 rounded-xl bg-sticker px-3 py-1 font-display text-2xl font-extrabold shadow-[3px_3px_0_#1a1b4b]">
           {euros(listing.price)}
           {isRoom && <span className="text-sm">/mois</span>}
@@ -99,6 +103,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <ReportButton targetType="user" targetId={listing.seller_id} label="Signaler le vendeur" />
         </div>
       )}
+        </div>
+      </div>
     </article>
   );
 }

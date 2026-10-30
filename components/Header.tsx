@@ -4,11 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { CITIES, type CitySlug } from "@/lib/city";
 import { useSetCity } from "@/lib/use-set-city";
-import { createClient } from "@/lib/supabase/client";
+import { signOutEverywhere } from "@/lib/auth-client";
 import type { HeaderUser } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { TrustBadge } from "@/components/TrustBadge";
 import { useLogin } from "@/components/LoginProvider";
+
+const DESKTOP_NAV = [
+  { href: "/marketplace", label: "Trouvailles" },
+  { href: "/gigs", label: "Coups de main" },
+  { href: "/nightlife", label: "Ce soir" },
+];
 
 const cityLabel = (slug: string) => CITIES.find((c) => c.slug === slug)?.name ?? "Lille";
 
@@ -32,7 +38,7 @@ export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null
 
   async function logout() {
     setMenu(null);
-    await createClient().auth.signOut();
+    await signOutEverywhere();
     router.refresh(); // on reste sur la page
     toast("Déconnecté·e", "À bientôt sur Studeals.");
   }
@@ -42,8 +48,25 @@ export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null
 
   return (
     <header className="sticky top-0 z-30 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div ref={ref} className="relative mx-auto flex max-w-xl items-center justify-between gap-2 px-4 py-2.5">
-        <Link href="/" className="font-display shrink-0 text-xl font-extrabold tracking-tight">studeals</Link>
+      <div ref={ref} className="relative mx-auto flex max-w-xl items-center justify-between gap-2 px-4 py-2.5 md:max-w-7xl md:px-8 md:py-3.5">
+        <div className="flex items-center gap-8">
+          <Link href="/" className="font-display shrink-0 text-xl font-extrabold tracking-tight md:text-2xl">studeals</Link>
+          <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
+            {DESKTOP_NAV.map((n) => {
+              const active = path.startsWith(n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`font-semibold ${active ? "border-b-[3px] border-sticker pb-0.5" : "text-ink-soft hover:text-ink"}`}
+                >
+                  {n.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -129,6 +152,11 @@ export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null
           </div>
         )}
       </div>
+      {user?.demo && (
+        <p className="border-y border-sticker/60 bg-sticker/40 px-4 py-1.5 text-center text-xs font-semibold text-[#1a1b4b]">
+          Mode démo : tu explores sans compte réel. Paiements et enregistrements sont désactivés.
+        </p>
+      )}
     </header>
   );
 }

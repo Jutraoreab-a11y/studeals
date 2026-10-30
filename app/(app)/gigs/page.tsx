@@ -19,9 +19,10 @@ export default async function GigsPage() {
   const gigs = (data ?? []) as (Gig & { category: string })[];
 
   return (
-    <div className="pt-4">
-      <h1 className="font-display text-3xl font-extrabold">Coups de main à {city.name}</h1>
-      <p className="mt-1 text-ink-soft">Courses, laverie, déménagement, petits jobs en ligne. Payé à la fin, via code.</p>
+    <div className="mx-auto max-w-5xl pt-4 md:grid md:grid-cols-[380px_1fr] md:gap-12 md:pt-10">
+      <div className="md:sticky md:top-24 md:self-start">
+      <h1 className="font-display text-3xl font-extrabold md:text-5xl">Coups de main à {city.name}</h1>
+      <p className="mt-1 text-ink-soft md:mt-3 md:text-lg">Courses, laverie, déménagement, petits jobs en ligne. Payé à la fin, via code.</p>
 
       <Link
         href="/gigs/new?sos=1"
@@ -34,17 +35,28 @@ export default async function GigsPage() {
         <span aria-hidden className="font-display text-4xl font-extrabold">!</span>
       </Link>
 
+      <Link
+        href="/gigs/new"
+        className="mt-4 hidden rounded-full border-[3px] border-ink bg-white py-3.5 text-center font-display text-lg font-extrabold transition-transform hover:-translate-y-0.5 md:block"
+      >
+        + Demander un coup de main
+      </Link>
+      </div>
+
       <SosLive cityId={city.id} />
 
-      <ul className="mt-6 space-y-3">
+      <ul className="mt-6 space-y-3 md:mt-0">
         {gigs.length === 0 && (
-          <li className="py-10 text-center text-ink-soft">Aucune mission ouverte. Publie la tienne.</li>
+          <li className="rounded-3xl bg-white px-6 py-12 text-center">
+            <p className="font-display text-2xl font-extrabold">Personne n&apos;a besoin d&apos;aide… pour l&apos;instant.</p>
+            <p className="mt-1 text-ink-soft">Publie la première mission de ta ville, ou reviens ce soir.</p>
+          </li>
         )}
         {gigs.map((g) => (
           <li key={g.id}>
             <Link
               href={`/gigs/${g.id}`}
-              className={`flex items-center gap-4 rounded-2xl p-4 ${g.is_sos ? "border-2 border-signal bg-white" : "bg-white"}`}
+              className={`flex items-center gap-4 rounded-2xl p-4 transition-transform hover:-translate-y-0.5 md:p-5 ${g.is_sos ? "border-2 border-signal bg-white" : "bg-white"}`}
             >
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-ink-soft">
@@ -61,7 +73,7 @@ export default async function GigsPage() {
 
       <Link
         href="/gigs/new"
-        className="fixed bottom-20 right-4 z-20 rounded-full bg-sticker px-6 py-4 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b]"
+        className="fixed bottom-20 right-4 z-20 rounded-full bg-sticker px-6 py-4 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b] md:hidden"
       >
         + Demander
       </Link>

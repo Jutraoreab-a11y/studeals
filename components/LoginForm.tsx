@@ -1,19 +1,26 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 import { normalizePhone } from "@/lib/profile";
+import { demoSignIn, safeSupabase } from "@/lib/auth-client";
+import { demoAuthEnabled } from "@/lib/demo-auth";
 
+type Mode = "login" | "register";
 type Channel = "email" | "phone";
+export type AuthResult = { demo: boolean; name?: string };
 
 /**
- * Connexion / inscription sans quitter la page :
- *  - code à 6 chiffres par email ou SMS (crée le compte s'il n'existe pas) ;
- *  - ou mot de passe, pour qui en a créé un dans Paramètres.
+ * Connexion / inscription.
+ *
+ * MODE DÉMO (temporaire, voir lib/demo-auth.ts) : les boutons « Se connecter »
+ * et « S'inscrire » ne bloquent jamais. Champs vides, clés Supabase absentes ou
+ * erreur Supabase : on ouvre une session locale fictive et on continue le tunnel.
+ * Avec NEXT_PUBLIC_DEMO_AUTH=false, le comportement strict revient (erreurs affichées).
  */
-export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
-  const supabase = useRef(createClient()).current;
+export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void }) {
+  const [mode, setMode] = useState<Mode>("login");
   const [channel, setChannel] = useState<Channel>("email");
-  const [usePassword, setUsePassword] = useState(false);
+  const [useCode, setUseCode] = useState(false);
+  const [name, setName] = useState("");
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -22,8 +29,9 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const firstInput = useRef<HTMLInputElement>(null);
+  const demo = demoAuthEnabled();
 
-  useEffect(() => { firstInput.current?.focus(); }, [step, channel]);
+  useEffect(() => { firstInput.current?.focus(); }, [step, channel, mode]);
   useEffect(() => {
     if (cooldown <= 0) return;
     const t = setTimeout(() => setCooldown(cooldown - 1), 1000);
@@ -31,63 +39,91 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   }, [cooldown]);
 
   const isEmail = channel === "email";
-  const target = isEmail ? { email: id.trim().toLowerCase() } : { phone: normalizePhone(id) };
+  const register = mode === "register";
+  const emailValue = id.trim().toLowerCase();
+  const target = isEmail ? { email: emailValue } : { phone: normalizePhone(id) };
+  const hasId = isEmail ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.trim()) : id.replace(/\D/g, "").length >= 9;
 
-  function validId() {
-    return isEmail ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(id.trim()) : id.replace(/\D/g, "").length >= 9;
+  /** Bascule vers la session locale. En mode strict, affiche l'erreur à la place. */
+  async function fallback(strictMessage: string) {
+    if (demo && (await demoSignIn({ name, email: isEmail ? emailValue : undefined }))) {
+      onSuccess({ demo: true });
+      return;
+    }
+    setError(strictMessage);
+  }
+
+  async function submitPassword() {
+    const supabase = safeSupabase();
+    if (!supabase || !hasId || !password) return fallback("Remplis tous les champs.");
+    try {
+      if (register) {
+        const { data, error } = await supabase.auth.signUp({
+          ...target,
+          password,
+          options: { data: { display_name: name.trim() || undefined } },
+        } as Parameters<typeof supabase.auth.signUp>[0]);
+        // Sans session immédiate (confirmation d'email activée), on continue en démo plutôt que de bloquer.
+        if (error || !data.session) return fallback("Inscription impossible pour le moment.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ ...target, password } as Parameters<typeof supabase.auth.signInWithPassword>[0]);
+        if (error) return fallback("Identifiants incorrects.");
+      }
+      onSuccess({ demo: false });
+    } catch {
+      await fallback("Service de connexion indisponible.");
+    }
   }
 
   async function sendCode() {
-    setBusy(true);
-    setError(null);
-    const { error } = await supabase.auth.signInWithOtp({ ...target, options: { shouldCreateUser: true } } as Parameters<typeof supabase.auth.signInWithOtp>[0]);
-    setBusy(false);
-    if (error) {
-      setError(error.status === 429 ? "Trop de demandes. Réessaie dans une minute." : "Envoi impossible. Vérifie ce que tu as saisi.");
-      return;
+    const supabase = safeSupabase();
+    if (!supabase || !hasId) return fallback("Entre une adresse ou un numéro valide.");
+    try {
+      const { error } = await supabase.auth.signInWithOtp({ ...target, options: { shouldCreateUser: true } } as Parameters<typeof supabase.auth.signInWithOtp>[0]);
+      if (error) return fallback("Envoi du code impossible.");
+      setStep("code");
+      setCode("");
+      setCooldown(30);
+    } catch {
+      await fallback("Service de connexion indisponible.");
     }
-    setStep("code");
-    setCode("");
-    setCooldown(30);
   }
 
   async function verifyCode() {
-    setBusy(true);
-    setError(null);
-    const { error } = isEmail
-      ? await supabase.auth.verifyOtp({ email: target.email!, token: code, type: "email" })
-      : await supabase.auth.verifyOtp({ phone: target.phone!, token: code, type: "sms" });
-    setBusy(false);
-    if (error) return setError("Code incorrect ou expiré.");
-    onSuccess();
+    const supabase = safeSupabase();
+    if (!supabase || code.length < 6) return fallback("Code incorrect.");
+    try {
+      const { error } = isEmail
+        ? await supabase.auth.verifyOtp({ email: emailValue, token: code, type: "email" })
+        : await supabase.auth.verifyOtp({ phone: normalizePhone(id), token: code, type: "sms" });
+      if (error) return fallback("Code incorrect ou expiré.");
+      onSuccess({ demo: false });
+    } catch {
+      await fallback("Service de connexion indisponible.");
+    }
   }
 
-  async function signInWithPassword() {
-    setBusy(true);
-    setError(null);
-    const { error } = await supabase.auth.signInWithPassword({ ...target, password } as Parameters<typeof supabase.auth.signInWithPassword>[0]);
-    setBusy(false);
-    if (error) return setError("Identifiants incorrects. Pas encore de mot de passe ? Reçois plutôt un code.");
-    onSuccess();
-  }
-
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (step === "code") return verifyCode();
-    if (!validId()) return setError(isEmail ? "Entre une adresse email valide." : "Entre un numéro de téléphone valide.");
-    if (usePassword) return signInWithPassword();
-    return sendCode();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (step === "code") await verifyCode();
+      else if (useCode && !register) await sendCode();
+      else await submitPassword();
+    } finally {
+      setBusy(false);
+    }
   }
 
-  const input =
-    "mt-1 w-full rounded-2xl border-2 border-transparent bg-paper px-4 py-3.5 text-lg focus:border-ink focus:outline-none";
+  const input = "mt-1 w-full rounded-2xl border-2 border-transparent bg-paper px-4 py-3.5 text-lg focus:border-ink focus:outline-none";
+  const cta = "w-full rounded-full bg-ink py-4 text-lg font-semibold text-white disabled:opacity-60";
 
   if (step === "code") {
     return (
-      <form onSubmit={submit} className="mt-4 space-y-4">
-        <p className="text-ink-soft">
-          Code envoyé à <b className="text-ink">{id.trim()}</b>.
-        </p>
+      <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+        <p className="text-ink-soft">Code envoyé à <b className="text-ink">{id.trim()}</b>.</p>
         <input
           ref={firstInput}
           inputMode="numeric"
@@ -99,9 +135,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
           className="font-display w-full rounded-2xl border-2 border-ink bg-white py-4 text-center text-3xl tracking-[0.35em]"
         />
         {error && <p role="alert" className="text-sm text-signal">{error}</p>}
-        <button disabled={busy || code.length < 6} className="w-full rounded-full bg-ink py-4 font-semibold text-white disabled:opacity-50">
-          {busy ? "Vérification…" : "Me connecter"}
-        </button>
+        <button disabled={busy} className={cta}>{busy ? "Un instant…" : "Se connecter"}</button>
         <div className="flex justify-between text-sm">
           <button type="button" onClick={() => { setStep("ask"); setError(null); }} className="underline">
             Modifier {isEmail ? "l'email" : "le numéro"}
@@ -115,42 +149,55 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 space-y-4">
-      <div role="tablist" aria-label="Me connecter avec" className="flex rounded-full bg-paper p-1">
-        {(["email", "phone"] as const).map((c) => (
+    <form onSubmit={submit} className="mt-4 space-y-4" noValidate>
+      <div role="tablist" aria-label="Connexion ou inscription" className="grid grid-cols-2 rounded-full bg-paper p-1">
+        {([["login", "Se connecter"], ["register", "S'inscrire"]] as const).map(([m, label]) => (
           <button
-            key={c}
+            key={m}
             type="button"
             role="tab"
-            aria-selected={channel === c}
-            onClick={() => { setChannel(c); setId(""); setError(null); }}
-            className={`flex-1 rounded-full py-2 text-sm font-semibold ${channel === c ? "bg-ink text-white" : ""}`}
+            aria-selected={mode === m}
+            onClick={() => { setMode(m); setError(null); setUseCode(false); }}
+            className={`rounded-full py-2.5 text-sm font-semibold ${mode === m ? "bg-ink text-white" : ""}`}
           >
-            {c === "email" ? "Email" : "Téléphone"}
+            {label}
           </button>
         ))}
       </div>
 
-      <label className="block">
-        <span className="font-semibold">{isEmail ? "Ton email" : "Ton numéro"}</span>
+      {register && (
+        <label className="block">
+          <span className="font-semibold">Ton prénom</span>
+          <input ref={firstInput} autoComplete="given-name" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} placeholder="Camille" className={input} />
+        </label>
+      )}
+
+      <div>
+        <div className="flex items-baseline justify-between">
+          <span className="font-semibold">{isEmail ? "Ton email" : "Ton numéro"}</span>
+          <button type="button" onClick={() => { setChannel(isEmail ? "phone" : "email"); setId(""); setError(null); }} className="text-sm underline">
+            {isEmail ? "Plutôt par téléphone" : "Plutôt par email"}
+          </button>
+        </div>
         <input
-          ref={firstInput}
+          ref={register ? undefined : firstInput}
           type={isEmail ? "email" : "tel"}
           inputMode={isEmail ? "email" : "tel"}
           autoComplete={isEmail ? "email" : "tel"}
+          aria-label={isEmail ? "Ton email" : "Ton numéro"}
           placeholder={isEmail ? "prenom@mail.fr" : "06 12 34 56 78"}
           value={id}
           onChange={(e) => setId(e.target.value)}
           className={input}
         />
-      </label>
+      </div>
 
-      {usePassword && (
+      {!(useCode && !register) && (
         <label className="block">
           <span className="font-semibold">Mot de passe</span>
           <input
             type="password"
-            autoComplete="current-password"
+            autoComplete={register ? "new-password" : "current-password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={input}
@@ -160,22 +207,18 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
 
       {error && <p role="alert" className="text-sm text-signal">{error}</p>}
 
-      <button disabled={busy || !id || (usePassword && !password)} className="w-full rounded-full bg-ink py-4 font-semibold text-white disabled:opacity-50">
-        {busy ? "Un instant…" : usePassword ? "Me connecter" : isEmail ? "Recevoir un code par email" : "Recevoir un code par SMS"}
+      <button disabled={busy} className={cta}>
+        {busy ? "Un instant…" : register ? "S'inscrire" : useCode ? (isEmail ? "Recevoir un code par email" : "Recevoir un code par SMS") : "Se connecter"}
       </button>
 
-      <button type="button" onClick={() => { setUsePassword(!usePassword); setError(null); }} className="mx-auto block text-sm underline">
-        {usePassword ? "Recevoir un code à la place" : "Utiliser mon mot de passe"}
-      </button>
-      {usePassword && (
-        <p className="text-center text-xs text-ink-soft">
-          Mot de passe oublié ? Connecte-toi avec un code, puis change-le dans Paramètres.
-        </p>
+      {!register && (
+        <button type="button" onClick={() => { setUseCode(!useCode); setError(null); }} className="mx-auto block text-sm underline">
+          {useCode ? "Utiliser mon mot de passe" : "Recevoir un code à la place"}
+        </button>
       )}
 
       <p className="text-xs text-ink-soft">
-        Pas encore de compte ? Ce formulaire le crée. Studeals est réservé aux 18-25 ans : ton âge est vérifié avec ta
-        pièce d&apos;identité.
+        Studeals est réservé aux 18-25 ans : ton âge est vérifié avec ta pièce d&apos;identité avant toute vente ou achat.
       </p>
     </form>
   );

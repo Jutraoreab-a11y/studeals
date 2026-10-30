@@ -1,8 +1,8 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
-import { LoginForm } from "@/components/LoginForm";
+import { safeSupabase } from "@/lib/auth-client";
+import { LoginForm, type AuthResult } from "@/components/LoginForm";
 
 type Ctx = {
   /** Ouvre la fenêtre de connexion par-dessus la page courante. */
@@ -31,7 +31,9 @@ export function LoginProvider({ children }: { children: React.ReactNode }) {
 
   // Connexion / déconnexion dans un autre onglet : la page courante se met à jour.
   useEffect(() => {
-    const { data } = createClient().auth.onAuthStateChange((event) => {
+    const supabase = safeSupabase();
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT") router.refresh();
     });
     return () => data.subscription.unsubscribe();
@@ -46,10 +48,10 @@ export function LoginProvider({ children }: { children: React.ReactNode }) {
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
   }, [open]);
 
-  function onSuccess() {
+  function onSuccess(r: AuthResult) {
     setOpen(false);
     router.refresh(); // on reste sur la page : l'en-tête affiche maintenant le profil
-    toast("Connecté·e", "Content de te revoir !");
+    toast(r.demo ? "Connecté·e (mode démo)" : "Connecté·e", r.demo ? "Tu peux explorer toute l'app." : "Content de te revoir !");
   }
 
   return (
@@ -66,7 +68,7 @@ export function LoginProvider({ children }: { children: React.ReactNode }) {
             className="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:rounded-3xl"
           >
             <div className="flex items-center justify-between">
-              <h2 id="login-title" className="font-display text-2xl font-extrabold">Connexion</h2>
+              <h2 id="login-title" className="font-display text-2xl font-extrabold">Bienvenue</h2>
               <button onClick={() => setOpen(false)} aria-label="Fermer" className="px-1 text-3xl leading-none">×</button>
             </div>
             {reason && <p className="mt-1 text-sm text-ink-soft">{reason}</p>}

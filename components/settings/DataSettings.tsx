@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { signOutEverywhere } from "@/lib/auth-client";
 import { useLogin } from "@/components/LoginProvider";
 import { Row, Section, field, linkBtn } from "./Section";
 
@@ -24,7 +24,7 @@ export function DataSettings() {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { setBusy(false); return setError(data.error ?? "Suppression impossible."); }
-    await createClient().auth.signOut({ scope: "local" });
+    await signOutEverywhere();
     router.replace("/");
     router.refresh();
     toast("Compte supprimé", "Merci d'avoir utilisé Studeals.");
@@ -79,7 +79,7 @@ export function LogoutButton() {
   const { toast } = useLogin();
   return (
     <button
-      onClick={async () => { await createClient().auth.signOut(); router.replace("/"); router.refresh(); toast("Déconnecté·e", "À bientôt sur Studeals."); }}
+      onClick={async () => { await signOutEverywhere(); router.replace("/"); router.refresh(); toast("Déconnecté·e", "À bientôt sur Studeals."); }}
       className="mt-8 w-full rounded-full border-2 border-ink py-3.5 font-semibold"
     >
       Se déconnecter

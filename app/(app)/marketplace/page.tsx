@@ -32,12 +32,22 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const listings = (data ?? []) as Listing[];
 
   return (
-    <div className="pt-4">
-      <div className="flex items-end justify-between">
-        <h1 className="font-display text-3xl font-extrabold">Trouvailles à {city.name}</h1>
+    <div className="mx-auto max-w-6xl pt-4 md:pt-10">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-extrabold md:text-5xl">Trouvailles à {city.name}</h1>
+          <p className="mt-1 hidden text-ink-soft md:block">Meubles, objets et chambres en coloc, entre étudiants vérifiés.</p>
+        </div>
+        <Link
+          href="/marketplace/new"
+          className="hidden shrink-0 rounded-full bg-sticker px-6 py-3.5 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b] transition-transform hover:-translate-y-0.5 md:block"
+        >
+          + Vendre en 30 s
+        </Link>
       </div>
 
-      <form className="mt-4" role="search">
+      <div className="md:mt-6 md:flex md:items-center md:gap-4">
+      <form className="mt-4 md:mt-0 md:w-96 md:shrink-0" role="search">
         <input
           name="q"
           defaultValue={q}
@@ -48,12 +58,13 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
         {filter !== "all" && <input type="hidden" name="f" value={filter} />}
       </form>
 
-      <div className="mt-4">
+      <div className="mt-4 min-w-0 md:mt-0">
         <Chips
           items={LISTING_FILTERS}
           active={filter}
           hrefFor={(k) => `/marketplace?f=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
         />
+      </div>
       </div>
 
       {filter === "room" && (
@@ -64,12 +75,19 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
       )}
 
       {listings.length === 0 ? (
-        <div className="mt-12 text-center">
-          <p className="font-display text-xl font-bold">Rien ici pour l&apos;instant.</p>
+        <div className="mx-auto mt-10 max-w-md rounded-3xl bg-white px-6 py-10 text-center md:mt-16">
+          <div aria-hidden className="relative mx-auto h-20 w-44">
+            <span className="absolute left-0 top-3 -rotate-6 rounded-xl bg-sticker px-3 py-1.5 font-display text-xl font-extrabold shadow-[3px_3px_0_#1a1b4b]">15 €</span>
+            <span className="absolute right-0 top-0 rotate-6 rounded-xl bg-paper px-3 py-1.5 font-display text-xl font-extrabold shadow-[3px_3px_0_#1a1b4b]">4 €</span>
+          </div>
+          <p className="font-display text-2xl font-extrabold">Rien ici pour l&apos;instant.</p>
           <p className="mt-1 text-ink-soft">Sois la première annonce de ta ville dans cette catégorie.</p>
+          <Link href="/marketplace/new" className="mt-6 inline-block rounded-full bg-ink px-6 py-3.5 font-semibold text-white">
+            Publier une annonce
+          </Link>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5">
+        <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:mt-8 md:gap-x-5 md:gap-y-8 lg:grid-cols-4">
           {listings.map((l) => <ListingCard key={l.id} listing={l} />)}
         </div>
       )}
@@ -82,7 +100,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
 
       <Link
         href="/marketplace/new"
-        className="fixed bottom-20 right-4 z-20 rounded-full bg-sticker px-6 py-4 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b]"
+        className="fixed bottom-20 right-4 z-20 rounded-full bg-sticker px-6 py-4 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b] md:hidden"
       >
         + Vendre
       </Link>
