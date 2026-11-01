@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { GIG_CATEGORIES } from "@/lib/format";
+import { GIG_CATEGORIES, euros } from "@/lib/format";
+import { priceError, sellerNet } from "@/lib/pricing";
 
 export function NewGigForm({ cityId, userId, defaultSos }: { cityId: string; userId: string; defaultSos: boolean }) {
   const supabase = createClient();
@@ -36,7 +37,8 @@ export function NewGigForm({ cityId, userId, defaultSos }: { cityId: string; use
   }
 
   const amount = Number(reward.replace(",", "."));
-  const valid = title.trim().length >= 3 && amount > 0;
+  const rewardIssue = reward === "" ? null : priceError(amount, { allowFree: false });
+  const valid = title.trim().length >= 3 && reward !== "" && !rewardIssue;
 
   return (
     <div className="mt-5 space-y-5">
@@ -85,8 +87,16 @@ export function NewGigForm({ cityId, userId, defaultSos }: { cityId: string; use
           inputMode="decimal"
           value={reward}
           onChange={(e) => setReward(e.target.value.replace(/[^\d.,]/g, ""))}
+          aria-describedby="reward-help"
           className="font-display mt-1 w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3.5 text-2xl font-bold focus:border-ink focus:outline-none"
         />
+        <span id="reward-help" className="mt-1.5 block text-sm">
+          {rewardIssue ? (
+            <span className="text-signal">{rewardIssue}</span>
+          ) : amount > 0 ? (
+            <span className="text-ink-soft">La personne qui t&apos;aide recevra {euros(sellerNet(amount))} après commission.</span>
+          ) : null}
+        </span>
       </label>
 
       <button

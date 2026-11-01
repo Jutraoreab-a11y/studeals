@@ -6,6 +6,7 @@ import { euros } from "@/lib/format";
 import { EscrowCodeCard } from "@/components/EscrowCodeCard";
 import { ValidateCodeForm } from "@/components/ValidateCodeForm";
 import { DisputePanel } from "@/components/DisputePanel";
+import { ReviewForm } from "@/components/ReviewForm";
 import { ESCROW_EXPIRY_DAYS, DISPUTE_REASONS } from "@/lib/legal";
 import type { Transaction } from "@/types/database";
 
@@ -36,6 +37,10 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
   const other = isBuyer ? tx.seller_id : tx.buyer_id;
   const { data: dispute } = await supabase
     .from("disputes").select("reason, status, resolution_note, created_at").eq("transaction_id", tx.id).maybeSingle();
+  // Avis : possible une fois l'argent libéré, une seule fois par personne.
+  const { data: myReview } = tx.status === "released"
+    ? await supabase.from("reviews").select("rating").eq("transaction_id", tx.id).eq("reviewer_id", session.profile.id).maybeSingle()
+    : { data: null };
   const heldAt = (data as { held_at?: string | null }).held_at;
   const expiry = heldAt ? new Date(new Date(heldAt).getTime() + ESCROW_EXPIRY_DAYS * 86_400_000) : null;
 
@@ -97,6 +102,21 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
 
       {tx.status === "pending" && (
         <p className="text-ink-soft">On attend la confirmation de la banque. Rafraîchis dans quelques secondes.</p>
+      )}
+
+      {tx.status === "released" && other && !session.demo && (
+        myReview ? (
+          <p className="rounded-2xl bg-trust/15 p-4 font-semibold">
+            Merci pour ton avis ({myReview.rating}/5). Il aide toute la communauté.
+          </p>
+        ) : (
+          <ReviewForm
+            transactionId={tx.id}
+            reviewerId={session.profile.id}
+            revieweeId={other}
+            otherLabel={isBuyer ? (tx.type === "gig" ? "la personne qui t'a aidé·e" : "le vendeur") : "l'acheteur"}
+          />
+        )
       )}
 
       {other && (

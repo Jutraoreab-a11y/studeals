@@ -20,7 +20,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           </span>
         )}
         <span className="absolute bottom-2 right-2 rounded-lg bg-sticker px-2 py-0.5 font-display font-extrabold shadow-[2px_2px_0_#1a1b4b]">
-          {euros(listing.price)}
+          {isRoom || Number(listing.price) > 0 ? euros(listing.price) : "À donner"}
           {isRoom && <span className="text-xs font-semibold">/mois</span>}
         </span>
       </div>

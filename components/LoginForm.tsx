@@ -27,6 +27,7 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
   const [step, setStep] = useState<"ask" | "code">("ask");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const firstInput = useRef<HTMLInputElement>(null);
   const demo = demoAuthEnabled();
@@ -63,8 +64,12 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
           password,
           options: { data: { display_name: name.trim() || undefined } },
         } as Parameters<typeof supabase.auth.signUp>[0]);
-        // Sans session immédiate (confirmation d'email activée), on continue en démo plutôt que de bloquer.
-        if (error || !data.session) return fallback("Inscription impossible pour le moment.");
+        if (error) return fallback("Inscription impossible pour le moment.");
+        // Confirmation d'email activée dans Supabase : le compte existe, il reste à cliquer le lien.
+        if (!data.session) {
+          setNotice(`Compte créé ! Clique sur le lien envoyé à ${emailValue || "ton adresse"} pour l'activer, puis reviens te connecter.`);
+          return;
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ ...target, password } as Parameters<typeof supabase.auth.signInWithPassword>[0]);
         if (error) return fallback("Identifiants incorrects.");
@@ -108,6 +113,7 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
     if (busy) return;
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       if (step === "code") await verifyCode();
       else if (useCode && !register) await sendCode();
@@ -206,6 +212,7 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
       )}
 
       {error && <p role="alert" className="text-sm text-signal">{error}</p>}
+      {notice && <p role="status" className="rounded-2xl bg-trust/15 p-3 text-sm font-semibold">{notice}</p>}
 
       <button disabled={busy} className={cta}>
         {busy ? "Un instant…" : register ? "S'inscrire" : useCode ? (isEmail ? "Recevoir un code par email" : "Recevoir un code par SMS") : "Se connecter"}

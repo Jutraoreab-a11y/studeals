@@ -4,6 +4,7 @@ import { getSessionUser, isDemoSession } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getOrCreateCustomer } from "@/lib/stripe";
 import { createEscrowPayment } from "@/lib/payments";
+import { MIN_PAID_PRICE } from "@/lib/pricing";
 import { jsonError, demoBlocked } from "@/lib/api";
 
 const Body = z.object({ gigId: z.string().uuid(), workerId: z.string().uuid() });
@@ -27,6 +28,7 @@ export async function POST(req: Request) {
 
   if (!gig || gig.requester_id !== profile.id) return jsonError("Mission introuvable.", 404);
   if (gig.status !== "open") return jsonError("Mission déjà attribuée.", 409);
+  if (Number(gig.reward_amount) < MIN_PAID_PRICE) return jsonError(`Rémunération minimum : ${MIN_PAID_PRICE} €.`, 400);
   if (workerId === profile.id) return jsonError("Choisis quelqu'un d'autre que toi.");
 
   const { data: worker } = await supabaseAdmin

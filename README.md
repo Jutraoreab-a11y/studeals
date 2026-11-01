@@ -55,7 +55,7 @@ l'utilisateur est connecté avec une **session locale fictive** (cookie `studeal
 
 ## Mise en route
 1. `npm install` puis `cp .env.example .env.local`.
-2. **Supabase** : appliquer les migrations `0001` à `0005` dans l'ordre.
+2. **Supabase** : appliquer les migrations `0001` à `0006` dans l'ordre.
    - Auth > Email : dans le modèle « Magic Link », afficher le code `{{ .Token }}` (la connexion se fait
      par code à 6 chiffres, sans quitter la page).
    - Auth > Providers > Phone : brancher un fournisseur SMS (Twilio, MessageBird…).

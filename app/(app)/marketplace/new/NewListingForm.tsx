@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { FEE_PERCENT, MIN_FEE_CENTS, priceError, sellerNet } from "@/lib/pricing";
+import { euros } from "@/lib/format";
 
 const KINDS = [
   { key: "furniture_office", label: "Meuble / bureau" },
@@ -74,7 +76,10 @@ export function NewListingForm({ cityId, userId }: { cityId: string; userId: str
     }
   }
 
-  const valid = title.trim().length >= 3 && price !== "" && !Number.isNaN(Number(price.replace(",", ".")));
+  const priceValue = Number(price.replace(",", "."));
+  // Loyer de coloc : simple information, aucun paiement dans l'app.
+  const priceIssue = price === "" ? null : isRoom ? (priceValue > 0 ? null : "Indique le loyer mensuel.") : priceError(priceValue, { allowFree: true });
+  const valid = title.trim().length >= 3 && price !== "" && !priceIssue;
 
   return (
     <div className="mt-5 space-y-5">
@@ -153,9 +158,22 @@ export function NewListingForm({ cityId, userId }: { cityId: string; userId: str
           inputMode="decimal"
           value={price}
           onChange={(e) => setPrice(e.target.value.replace(/[^\d.,]/g, ""))}
-          placeholder="0 = à donner"
+          placeholder={isRoom ? "390" : "0 = à donner"}
+          aria-describedby="price-help"
           className="font-display mt-1 w-full rounded-2xl border-2 border-ink/15 bg-white px-4 py-3.5 text-2xl font-bold focus:border-ink focus:outline-none"
         />
+        <span id="price-help" className="mt-1.5 block text-sm">
+          {priceIssue ? (
+            <span className="text-signal">{priceIssue}</span>
+          ) : !isRoom && priceValue > 0 ? (
+            <span className="text-ink-soft">
+              Tu recevras <b className="text-ink">{euros(sellerNet(priceValue))}</b> (commission {FEE_PERCENT} %, minimum{" "}
+              {euros(MIN_FEE_CENTS / 100)}).
+            </span>
+          ) : !isRoom && price !== "" ? (
+            <span className="text-ink-soft">Objet donné : pas de paiement, vous vous arrangez par message.</span>
+          ) : null}
+        </span>
       </label>
 
       <label className="block">

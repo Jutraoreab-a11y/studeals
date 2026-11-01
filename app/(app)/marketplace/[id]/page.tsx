@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { euros, timeAgo } from "@/lib/format";
 import { TrustBadge } from "@/components/TrustBadge";
+import { Rating } from "@/components/Rating";
 import { PaymentSheet } from "@/components/PaymentSheet";
 import { Gate } from "@/components/Gate";
 import { OwnerActions } from "./OwnerActions";
@@ -17,13 +18,15 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const listing = data as Listing;
   if (listing.status === "removed") notFound();
 
-  const [{ data: seller }, session] = await Promise.all([
+  const [{ data: seller }, session, { data: rating }] = await Promise.all([
     supabase.from("public_profiles").select("id, avatar_url, is_verified").eq("id", listing.seller_id).single(),
     getSessionUser(),
+    supabase.from("user_ratings").select("average, count").eq("user_id", listing.seller_id).maybeSingle(),
   ]);
 
   const isOwner = session?.profile.id === listing.seller_id;
   const isRoom = listing.category === "room_match";
+  const isFree = !isRoom && Number(listing.price) === 0;
 
   return (
     <article className="mx-auto max-w-5xl pt-2 md:pt-10">
@@ -47,7 +50,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="mt-4 flex items-start justify-between gap-4 md:mt-0">
         <h1 className="font-display text-2xl font-extrabold leading-tight md:text-4xl">{listing.title}</h1>
         <span className="shrink-0 rounded-xl bg-sticker px-3 py-1 font-display text-2xl font-extrabold shadow-[3px_3px_0_#1a1b4b]">
-          {euros(listing.price)}
+          {isRoom || !isFree ? euros(listing.price) : "À donner"}
           {isRoom && <span className="text-sm">/mois</span>}
         </span>
       </div>
@@ -55,6 +58,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="mt-2 flex items-center gap-2 text-sm text-ink-soft">
         <span>{timeAgo(listing.created_at)}</span>
         {seller && <TrustBadge verified={seller.is_verified} />}
+        {rating && <Rating average={Number(rating.average)} count={rating.count} />}
         {listing.is_urgent && <span className="font-semibold text-signal">À liquider</span>}
         {listing.status === "reserved" && <span className="font-semibold">Réservé</span>}
       </div>
@@ -77,14 +81,14 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <Gate reason="verify" next={`/marketplace/${listing.id}`} />
         ) : (
           <>
-            {!isRoom && listing.status === "active" && (
+            {!isRoom && !isFree && listing.status === "active" && (
               <PaymentSheet kind="listing" listingId={listing.id} amountLabel={euros(listing.price)} />
             )}
             <Link
               href={`/messages/${listing.seller_id}?listing=${listing.id}`}
               className="block rounded-full border-2 border-ink py-4 text-center font-semibold"
             >
-              {isRoom ? "Contacter pour la chambre" : "Écrire au vendeur"}
+              {isRoom ? "Contacter pour la chambre" : isFree ? "Je le veux bien" : "Écrire au vendeur"}
             </Link>
           </>
         )}

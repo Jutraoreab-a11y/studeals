@@ -85,7 +85,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
           sont conservés par Stripe pour le compte de Studeals jusqu&apos;à la remise. L&apos;acheteur reçoit un code à
           4 chiffres qu&apos;il communique au vendeur au moment de la remise en main propre, après avoir vérifié
           l&apos;objet ou constaté la fin de la mission. La saisie de ce code par le vendeur déclenche le versement,
-          diminué de la commission Studeals de [8] % du prix, sur son compte bancaire.
+          diminué de la commission Studeals (8 % du prix, avec un minimum de 0,50 €), sur son compte bancaire. Une vente payante commence à 2 € ; un objet proposé à 0 € est un don, qui se règle sans paiement dans l&apos;application.
         </P>
         <P>
           Le vendeur ne doit remettre l&apos;objet qu&apos;en échange du code. Sans code ni litige ouvert dans les 14
@@ -270,8 +270,9 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         </P>
         <H>6. Commission sur les transactions</H>
         <P>
-          Pour chaque vente ou mission payée via Studeals, une commission de [8] % du montant est déduite du versement au
-          vendeur ou au prestataire. L&apos;acheteur paie le prix affiché, sans frais supplémentaires.
+          Pour chaque vente ou mission payée via Studeals, une commission de 8 % du montant, avec un minimum de 0,50 €, est
+          déduite du versement au vendeur ou au prestataire. Le montant net est affiché avant la publication. L&apos;acheteur
+          paie le prix affiché, sans frais supplémentaires. Une vente ou une mission payée commence à 2 €.
         </P>
         <H>7. Réclamations et médiation</H>
         <P>
@@ -330,9 +331,10 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
 
         <H>Cookies</H>
         <P>
-          Studeals n&apos;utilise que des cookies strictement nécessaires (session de connexion, ville choisie). Aucun
-          cookie publicitaire ni de mesure d&apos;audience tierce : aucun bandeau de consentement n&apos;est donc requis.
-          [À revoir si un outil d&apos;analytics est ajouté.]
+          Studeals n&apos;utilise que des cookies strictement nécessaires (session de connexion, ville choisie). La mesure
+          d&apos;audience (Vercel Web Analytics) fonctionne sans cookie et ne produit que des statistiques agrégées et
+          anonymes, sans suivi d&apos;un site à l&apos;autre. Aucun cookie publicitaire : aucun bandeau de consentement
+          n&apos;est donc requis.
         </P>
       </>
     ),

@@ -8,6 +8,7 @@ import { Header } from "@/components/Header";
 import { BottomNav } from "@/components/BottomNav";
 import { LoginProvider } from "@/components/LoginProvider";
 import { RegisterSW } from "@/components/RegisterSW";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
@@ -69,6 +70,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <BottomNav />
         </LoginProvider>
         <RegisterSW />
+        {/* Mesure d'audience Vercel : sans cookie, données agrégées et anonymes. */}
+        <Analytics />
       </body>
     </html>
   );
