@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 
 /**
  * Séquestre = modèle « Separate charges and transfers » de Stripe Connect :
- *  1. l'acheteur paie la PLATEFORME (les fonds restent sur le solde Studeals) ;
+ *  1. l'acheteur paie la PLATEFORME (les fonds restent sur le solde FIGO) ;
  *  2. à la saisie du bon code par le vendeur, on crée un Transfer vers son
  *     compte Connect (montant − commission).
  * Avantage vs capture manuelle : pas de limite d'autorisation de 7 jours.

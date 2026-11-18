@@ -21,7 +21,7 @@ export async function POST(req: Request) {
   const tx = await loadTx(transactionId);
   if (!tx || tx.seller_id !== session.profile.id) return jsonError("Transaction introuvable.", 404);
   if (tx.status === "released") return NextResponse.json({ ok: true, alreadyReleased: true });
-  if (tx.status === "disputed") return jsonError("Un litige est en cours : l'équipe Studeals va trancher.", 409);
+  if (tx.status === "disputed") return jsonError("Un litige est en cours : l'équipe FIGO va trancher.", 409);
   if (tx.status !== "held") return jsonError("Paiement pas encore confirmé.", 409);
 
   const { data: esc } = await supabaseAdmin

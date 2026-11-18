@@ -1,5 +1,5 @@
 -- =====================================================================
--- Studeals — fonctionnalités : messagerie, candidatures missions,
+-- FIGO — fonctionnalités : messagerie, candidatures missions,
 -- réductions VIP, alertes, anti-pros, temps réel.
 -- =====================================================================
 
@@ -13,7 +13,7 @@ returns trigger language plpgsql as $$
 begin
   if (select count(*) from public.listings
       where seller_id = new.seller_id and status = 'active') >= 20 then
-    raise exception 'Limite de 20 annonces actives atteinte (Studeals est réservé aux particuliers).';
+    raise exception 'Limite de 20 annonces actives atteinte (FIGO est réservé aux particuliers).';
   end if;
   return new;
 end $$;

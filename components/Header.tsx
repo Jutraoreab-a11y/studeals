@@ -40,7 +40,7 @@ export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null
     setMenu(null);
     await signOutEverywhere();
     router.refresh(); // on reste sur la page
-    toast("Déconnecté·e", "À bientôt sur Studeals.");
+    toast("Déconnecté·e", "À bientôt sur FIGO.");
   }
 
   const icon = "relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white";
@@ -50,7 +50,7 @@ export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null
     <header className="sticky top-0 z-30 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div ref={ref} className="relative mx-auto flex max-w-xl items-center justify-between gap-2 px-4 py-2.5 md:max-w-7xl md:px-8 md:py-3.5">
         <div className="flex items-center gap-8">
-          <Link href="/" className="font-display shrink-0 text-xl font-extrabold tracking-tight md:text-2xl">studeals</Link>
+          <Link href="/" className="font-display shrink-0 text-xl font-extrabold tracking-tight md:text-2xl">figo</Link>
           <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
             {DESKTOP_NAV.map((n) => {
               const active = path.startsWith(n.href);

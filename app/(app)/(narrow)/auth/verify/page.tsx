@@ -42,7 +42,7 @@ export default async function VerifyPage({ searchParams }: { searchParams: Promi
         <li className="rounded-2xl bg-white p-4"><b>Validation</b>, en général en moins d&apos;une minute.</li>
       </ol>
       <p className="mt-4 text-xs text-ink-soft">
-        La vérification est réalisée par Stripe Identity. Studeals ne stocke ni ta pièce d&apos;identité ni ton selfie,
+        La vérification est réalisée par Stripe Identity. FIGO ne stocke ni ta pièce d&apos;identité ni ton selfie,
         seulement le résultat et ta date de naissance.
       </p>
       <VerifyButton next={next} needsLegal={needsLegal} />

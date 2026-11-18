@@ -41,7 +41,7 @@ export default async function ThreadPage({
         <span className="ml-auto"><ReportButton targetType="user" targetId={userId} /></span>
       </div>
       <p className="mt-1 text-xs text-ink-soft">
-        Reste sur Studeals pour payer : hors de l&apos;app, ton argent n&apos;est plus protégé.
+        Reste sur FIGO pour payer : hors de l&apos;app, ton argent n&apos;est plus protégé.
       </p>
       <Thread
         me={me}

@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     sellerId: workerId,
     amountEuros: Number(gig.reward_amount),
     customerId,
-    description: `Studeals mission — ${gig.title}`,
+    description: `FIGO mission — ${gig.title}`,
   });
 
   return NextResponse.json(result);

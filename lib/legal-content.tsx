@@ -19,7 +19,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
       <>
         <H>Éditeur</H>
         <P>
-          Studeals est édité par [RAISON SOCIALE], [FORME : SAS / SASU / EI] au capital de [MONTANT] €, immatriculée au
+          FIGO est édité par [RAISON SOCIALE], [FORME : SAS / SASU / EI] au capital de [MONTANT] €, immatriculée au
           RCS de [VILLE] sous le numéro [SIREN], siège social : [ADRESSE]. N° de TVA intracommunautaire : [NUMÉRO].
         </P>
         <P>Directeur de la publication : [PRÉNOM NOM]. Contact : [EMAIL DE CONTACT], [TÉLÉPHONE].</P>
@@ -30,12 +30,12 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         </P>
         <H>Paiements</H>
         <P>
-          Les paiements sont traités par Stripe Payments Europe Ltd. Studeals ne conserve aucune donnée de carte
+          Les paiements sont traités par Stripe Payments Europe Ltd. FIGO ne conserve aucune donnée de carte
           bancaire. Les fonds des vendeurs sont versés via Stripe Connect.
         </P>
         <H>Point de contact unique (DSA)</H>
         <P>
-          Autorités et utilisateurs peuvent joindre Studeals à [EMAIL DSA], en français ou en anglais.
+          Autorités et utilisateurs peuvent joindre FIGO à [EMAIL DSA], en français ou en anglais.
         </P>
       </>
     ),
@@ -46,18 +46,18 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
     updated: "1er octobre 2026",
     body: (
       <>
-        <H>1. Ce qu&apos;est Studeals</H>
+        <H>1. Ce qu&apos;est FIGO</H>
         <P>
-          Studeals est une plateforme en ligne de mise en relation entre particuliers âgés de 18 à 25 ans, pour vendre
+          FIGO est une plateforme en ligne de mise en relation entre particuliers âgés de 18 à 25 ans, pour vendre
           et acheter des objets d&apos;occasion, signaler des chambres en colocation, proposer de petits services et
-          partager des sorties. Studeals est un opérateur de plateforme au sens de l&apos;article L111-7 du Code de la
-          consommation : Studeals n&apos;est ni vendeur, ni acheteur, ni prestataire, ni bailleur, et n&apos;est pas
+          partager des sorties. FIGO est un opérateur de plateforme au sens de l&apos;article L111-7 du Code de la
+          consommation : FIGO n&apos;est ni vendeur, ni acheteur, ni prestataire, ni bailleur, et n&apos;est pas
           partie aux contrats conclus entre membres.
         </P>
 
         <H>2. Qui peut s&apos;inscrire</H>
         <P>
-          Pour utiliser Studeals, tu dois avoir entre 18 et 25 ans, agir à titre personnel et non professionnel, et
+          Pour utiliser FIGO, tu dois avoir entre 18 et 25 ans, agir à titre personnel et non professionnel, et
           n&apos;avoir qu&apos;un seul compte. Vendre, acheter, publier une mission ou y répondre exige le Badge de
           Confiance, obtenu après vérification de ta pièce d&apos;identité et d&apos;un selfie par notre prestataire
           Stripe Identity. Ta date de naissance est lue sur le document. Les professionnels, revendeurs, agences et
@@ -82,10 +82,10 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H id="sequestre">5. Paiement et séquestre</H>
         <P>
           Le paiement s&apos;effectue dans l&apos;application, par carte, Apple Pay ou Google Pay, via Stripe. Les fonds
-          sont conservés par Stripe pour le compte de Studeals jusqu&apos;à la remise. L&apos;acheteur reçoit un code à
+          sont conservés par Stripe pour le compte de FIGO jusqu&apos;à la remise. L&apos;acheteur reçoit un code à
           4 chiffres qu&apos;il communique au vendeur au moment de la remise en main propre, après avoir vérifié
           l&apos;objet ou constaté la fin de la mission. La saisie de ce code par le vendeur déclenche le versement,
-          diminué de la commission Studeals (8 % du prix, avec un minimum de 0,50 €), sur son compte bancaire. Une vente payante commence à 2 € ; un objet proposé à 0 € est un don, qui se règle sans paiement dans l&apos;application.
+          diminué de la commission FIGO (8 % du prix, avec un minimum de 0,50 €), sur son compte bancaire. Une vente payante commence à 2 € ; un objet proposé à 0 € est un don, qui se règle sans paiement dans l&apos;application.
         </P>
         <P>
           Le vendeur ne doit remettre l&apos;objet qu&apos;en échange du code. Sans code ni litige ouvert dans les 14
@@ -93,13 +93,13 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
           rappel est envoyé aux deux parties au 7e jour. Après 5 codes erronés, la transaction est bloquée et doit passer
           par la procédure de litige.
         </P>
-        <P>Tout paiement en dehors de Studeals se fait à tes risques : le séquestre et la procédure de litige ne s&apos;appliquent plus.</P>
+        <P>Tout paiement en dehors de FIGO se fait à tes risques : le séquestre et la procédure de litige ne s&apos;appliquent plus.</P>
 
         <H id="litiges">6. Litiges</H>
         <P>
           Tant que l&apos;argent est bloqué, l&apos;acheteur comme le vendeur peut utiliser le bouton « Signaler un
           problème » (absence de l&apos;autre partie, objet non conforme ou endommagé, code non donné, mission non
-          réalisée). Les fonds restent bloqués pendant l&apos;examen. L&apos;équipe Studeals peut demander des
+          réalisée). Les fonds restent bloqués pendant l&apos;examen. L&apos;équipe FIGO peut demander des
           éléments (photos, messages) et rend une décision motivée, en principe sous 72 heures : remboursement de
           l&apos;acheteur, versement au vendeur, ou reprise normale de la transaction si le litige est infondé. Cette
           décision ne prive aucune des parties de son droit de saisir un médiateur ou les tribunaux.
@@ -117,7 +117,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H>8. Missions et coups de main</H>
         <P>
           Les missions sont des services ponctuels entre particuliers. Le membre qui réalise une mission agit de façon
-          indépendante, sans lien de subordination avec le demandeur ni avec Studeals. Il lui appartient de respecter
+          indépendante, sans lien de subordination avec le demandeur ni avec FIGO. Il lui appartient de respecter
           ses obligations fiscales et sociales, notamment de déclarer ses revenus et, en cas d&apos;activité régulière,
           d&apos;adopter un statut adapté (par exemple micro-entrepreneur). Les activités réglementées (transport de
           personnes, garde d&apos;enfants, soins, etc.) sont interdites.
@@ -127,7 +127,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>
           Sont notamment interdits : les objets illégaux, contrefaits, volés, dangereux ou soumis à réglementation
           (armes, médicaments, alcool, tabac, animaux), les contenus haineux, violents, sexuels ou trompeurs, le
-          harcèlement, la collecte de données d&apos;autres membres, et le contournement du paiement Studeals.
+          harcèlement, la collecte de données d&apos;autres membres, et le contournement du paiement FIGO.
         </P>
 
         <H id="moderation">10. Signalement et modération</H>
@@ -135,37 +135,37 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
           Tout membre peut signaler une annonce, une mission, un message ou un profil depuis le bouton « Signaler ».
           Chaque signalement est examiné par une personne de l&apos;équipe. Lorsqu&apos;un contenu est retiré ou un compte
           suspendu, l&apos;auteur en est informé avec les motifs de la décision et peut la contester en écrivant à
-          [EMAIL SUPPORT]. En cas d&apos;abus répétés, Studeals peut suspendre ou fermer un compte. Les contenus
+          [EMAIL SUPPORT]. En cas d&apos;abus répétés, FIGO peut suspendre ou fermer un compte. Les contenus
           manifestement illicites sont signalés aux autorités compétentes.
         </P>
 
         <H id="fiscal">11. Obligations fiscales</H>
         <P>
-          Conformément à l&apos;article 242 bis du Code général des impôts, Studeals t&apos;adresse chaque année, avant
+          Conformément à l&apos;article 242 bis du Code général des impôts, FIGO t&apos;adresse chaque année, avant
           le 31 janvier, un récapitulatif des montants perçus via l&apos;application. En application de la directive
-          européenne DAC7, Studeals transmet chaque année à l&apos;administration fiscale l&apos;identité et les revenus
+          européenne DAC7, FIGO transmet chaque année à l&apos;administration fiscale l&apos;identité et les revenus
           des membres ayant réalisé au moins 30 ventes ou plus de 2 000 € de ventes, ainsi que de tous les membres
           rémunérés pour des missions. Ces membres doivent renseigner leurs informations fiscales dans leur profil. À
-          défaut, après deux relances, Studeals peut suspendre les versements ou le compte.
+          défaut, après deux relances, FIGO peut suspendre les versements ou le compte.
         </P>
         <P>
           Pour en savoir plus sur tes obligations : impots.gouv.fr (particuliers vendant sur des plateformes) et
           urssaf.fr.
         </P>
 
-        <H>12. Studeals+ et Nightlife</H>
+        <H>12. FIGO+ et Nightlife</H>
         <P>
           Les check-ins « J&apos;y vais ce soir » sont anonymes : seuls des totaux sont affichés. L&apos;abonnement
-          Studeals+ est régi par les <a href="/legal/cgv" className="underline">conditions générales de vente</a>. Les
+          FIGO+ est régi par les <a href="/legal/cgv" className="underline">conditions générales de vente</a>. Les
           réductions sont accordées par les établissements partenaires, sous leur responsabilité. Consomme avec
           modération.
         </P>
 
         <H>13. Responsabilité</H>
         <P>
-          Studeals met tout en œuvre pour assurer la sécurité de la plateforme mais ne garantit pas la qualité des objets,
+          FIGO met tout en œuvre pour assurer la sécurité de la plateforme mais ne garantit pas la qualité des objets,
           l&apos;exactitude des annonces ni l&apos;exécution des missions. Rencontre les autres membres dans des lieux
-          publics. Studeals n&apos;est pas responsable des dommages survenus lors des rencontres entre membres, sauf faute
+          publics. FIGO n&apos;est pas responsable des dommages survenus lors des rencontres entre membres, sauf faute
           de sa part.
         </P>
 
@@ -177,9 +177,9 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H>15. Modifications, résiliation, droit applicable</H>
         <P>
           Tu peux supprimer ton compte à tout moment depuis ton profil ou en écrivant à [EMAIL SUPPORT], une fois tes
-          transactions en cours terminées. Studeals peut modifier ces CGU ; tu en seras informé·e et devras les accepter
+          transactions en cours terminées. FIGO peut modifier ces CGU ; tu en seras informé·e et devras les accepter
           à nouveau pour continuer. Les présentes CGU sont soumises au droit français. En cas de différend avec
-          Studeals, tu peux recourir gratuitement au médiateur de la consommation [NOM ET COORDONNÉES DU MÉDIATEUR].
+          FIGO, tu peux recourir gratuitement au médiateur de la consommation [NOM ET COORDONNÉES DU MÉDIATEUR].
         </P>
       </>
     ),
@@ -210,7 +210,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         </P>
         <H>La décision</H>
         <P>
-          L&apos;équipe Studeals peut demander des photos ou des échanges de messages, puis rend une décision motivée, en
+          L&apos;équipe FIGO peut demander des photos ou des échanges de messages, puis rend une décision motivée, en
           général sous 72 heures : remboursement de l&apos;acheteur, paiement du vendeur, ou reprise normale de la
           transaction si le litige n&apos;est pas fondé. Les deux parties reçoivent la décision par notification et
           email.
@@ -218,12 +218,12 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H>Délais de remboursement</H>
         <P>
           Un remboursement apparaît en général sous 5 à 10 jours ouvrés sur ton compte, selon ta banque. La commission
-          Studeals n&apos;est jamais prélevée sur une transaction remboursée.
+          FIGO n&apos;est jamais prélevée sur une transaction remboursée.
         </P>
-        <H>Studeals+</H>
+        <H>FIGO+</H>
         <P>
           L&apos;abonnement se résilie à tout moment depuis Paramètres. Tu disposes de 14 jours de rétractation après la
-          souscription : voir les <a href="/legal/cgv" className="underline">CGV Studeals+</a>.
+          souscription : voir les <a href="/legal/cgv" className="underline">CGV FIGO+</a>.
         </P>
         <H>Et après ?</H>
         <P>
@@ -235,19 +235,19 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
   },
 
   cgv: {
-    title: "Conditions générales de vente — Studeals+",
+    title: "Conditions générales de vente — FIGO+",
     updated: "1er octobre 2026",
     body: (
       <>
         <H>1. Objet</H>
         <P>
-          Les présentes conditions régissent l&apos;abonnement Studeals+ vendu par [RAISON SOCIALE] (voir mentions
+          Les présentes conditions régissent l&apos;abonnement FIGO+ vendu par [RAISON SOCIALE] (voir mentions
           légales) et la commission prélevée sur les transactions entre membres.
         </P>
-        <H>2. Contenu de Studeals+</H>
+        <H>2. Contenu de FIGO+</H>
         <P>
-          Studeals+ donne accès, dans la ville choisie, à l&apos;affluence détaillée des établissements partenaires et
-          aux réductions qu&apos;ils proposent. La liste des partenaires et des offres évolue ; Studeals ne garantit pas
+          FIGO+ donne accès, dans la ville choisie, à l&apos;affluence détaillée des établissements partenaires et
+          aux réductions qu&apos;ils proposent. La liste des partenaires et des offres évolue ; FIGO ne garantit pas
           un nombre minimal de partenaires ou d&apos;offres.
         </P>
         <H>3. Prix et paiement</H>
@@ -270,7 +270,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         </P>
         <H>6. Commission sur les transactions</H>
         <P>
-          Pour chaque vente ou mission payée via Studeals, une commission de 8 % du montant, avec un minimum de 0,50 €, est
+          Pour chaque vente ou mission payée via FIGO, une commission de 8 % du montant, avec un minimum de 0,50 €, est
           déduite du versement au vendeur ou au prestataire. Le montant net est affiché avant la publication. L&apos;acheteur
           paie le prix affiché, sans frais supplémentaires. Une vente ou une mission payée commence à 2 €.
         </P>
@@ -303,7 +303,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
             <tbody className="align-top">
               <tr className="border-b border-ink/10"><td className="py-2 pr-3">Email, téléphone, ville</td><td className="py-2 pr-3">Compte, connexion, notifications</td><td className="py-2 pr-3">Contrat</td><td className="py-2">Durée du compte + 1 an</td></tr>
               <tr className="border-b border-ink/10"><td className="py-2 pr-3">Résultat de vérification, date de naissance</td><td className="py-2 pr-3">Badge de Confiance, contrôle 18-25 ans, lutte contre la fraude</td><td className="py-2 pr-3">Intérêt légitime</td><td className="py-2">Durée du compte</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Pièce d&apos;identité et selfie</td><td className="py-2 pr-3">Vérification d&apos;identité</td><td className="py-2 pr-3">Intérêt légitime</td><td className="py-2">Conservés par Stripe Identity selon sa politique ; jamais stockés par Studeals</td></tr>
+              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Pièce d&apos;identité et selfie</td><td className="py-2 pr-3">Vérification d&apos;identité</td><td className="py-2 pr-3">Intérêt légitime</td><td className="py-2">Conservés par Stripe Identity selon sa politique ; jamais stockés par FIGO</td></tr>
               <tr className="border-b border-ink/10"><td className="py-2 pr-3">Annonces, messages, photos</td><td className="py-2 pr-3">Fonctionnement du service, litiges, modération</td><td className="py-2 pr-3">Contrat</td><td className="py-2">Durée du compte ; messages 1 an après la dernière transaction</td></tr>
               <tr className="border-b border-ink/10"><td className="py-2 pr-3">Transactions</td><td className="py-2 pr-3">Paiement, comptabilité</td><td className="py-2 pr-3">Obligation légale</td><td className="py-2">10 ans</td></tr>
               <tr className="border-b border-ink/10"><td className="py-2 pr-3">Identité fiscale, adresse, numéro fiscal</td><td className="py-2 pr-3">Déclaration DAC7 à l&apos;administration fiscale</td><td className="py-2 pr-3">Obligation légale</td><td className="py-2">10 ans</td></tr>
@@ -331,7 +331,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
 
         <H>Cookies</H>
         <P>
-          Studeals n&apos;utilise que des cookies strictement nécessaires (session de connexion, ville choisie). La mesure
+          FIGO n&apos;utilise que des cookies strictement nécessaires (session de connexion, ville choisie). La mesure
           d&apos;audience (Vercel Web Analytics) fonctionne sans cookie et ne produit que des statistiques agrégées et
           anonymes, sans suivi d&apos;un site à l&apos;autre. Aucun cookie publicitaire : aucun bandeau de consentement
           n&apos;est donc requis.

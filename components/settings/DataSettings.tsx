@@ -27,7 +27,7 @@ export function DataSettings() {
     await signOutEverywhere();
     router.replace("/");
     router.refresh();
-    toast("Compte supprimé", "Merci d'avoir utilisé Studeals.");
+    toast("Compte supprimé", "Merci d'avoir utilisé FIGO.");
   }
 
   return (
@@ -79,7 +79,7 @@ export function LogoutButton() {
   const { toast } = useLogin();
   return (
     <button
-      onClick={async () => { await signOutEverywhere(); router.replace("/"); router.refresh(); toast("Déconnecté·e", "À bientôt sur Studeals."); }}
+      onClick={async () => { await signOutEverywhere(); router.replace("/"); router.refresh(); toast("Déconnecté·e", "À bientôt sur FIGO."); }}
       className="mt-8 w-full rounded-full border-2 border-ink py-3.5 font-semibold"
     >
       Se déconnecter

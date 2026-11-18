@@ -76,7 +76,7 @@ export function Universes() {
             <p className="font-display text-2xl font-extrabold md:text-4xl">Ce soir</p>
             <p className="mt-2 max-w-[44ch] text-white/75 md:text-lg">
               La météo des soirées de ta ville, anonyme. Annonce où tu sors, vois où ça bouge, et profite des réductions
-              des bars partenaires avec Studeals+.
+              des bars partenaires avec FIGO+.
             </p>
           </div>
           <div className="mt-6 grid gap-3 sm:grid-cols-2 md:mt-0 md:w-[440px]" aria-hidden>

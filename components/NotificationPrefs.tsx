@@ -71,7 +71,7 @@ export function NotificationPrefs({ userId, emailOn }: { userId: string; emailOn
       </div>
       {pushState === "ios-install" && (
         <p className="mt-2 rounded-xl bg-sticker/50 p-3 text-sm">
-          Sur iPhone, ajoute d&apos;abord Studeals à ton écran d&apos;accueil (Partager, puis « Sur l&apos;écran d&apos;accueil »), puis rouvre l&apos;app depuis l&apos;icône.
+          Sur iPhone, ajoute d&apos;abord FIGO à ton écran d&apos;accueil (Partager, puis « Sur l&apos;écran d&apos;accueil »), puis rouvre l&apos;app depuis l&apos;icône.
         </p>
       )}
       {pushState === "denied" && <p className="mt-2 text-sm text-ink-soft">Bloquées dans les réglages de ton navigateur.</p>}

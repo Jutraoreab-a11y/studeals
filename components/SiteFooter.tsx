@@ -7,7 +7,7 @@ const LEGAL = [
   { href: "/legal/cgu", label: "Conditions générales d'utilisation" },
   { href: "/legal/confidentialite", label: "Politique de confidentialité" },
   { href: "/legal/litiges", label: "Remboursements et litiges" },
-  { href: "/legal/cgv", label: "CGV Studeals+" },
+  { href: "/legal/cgv", label: "CGV FIGO+" },
   { href: "/legal/mentions", label: "Mentions légales" },
 ];
 
@@ -17,7 +17,7 @@ export function SiteFooter() {
     <footer className="bg-[#1a1b4b] text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-2 md:px-8 lg:grid-cols-[1.4fr_1fr_1fr_0.8fr]">
         <div>
-          <p className="font-display text-5xl font-extrabold tracking-tight">studeals</p>
+          <p className="font-display text-5xl font-extrabold tracking-tight">figo</p>
           <p className="mt-4 max-w-[34ch] text-white/75">
             La marketplace entre étudiants de 18 à 25 ans : seconde main, coloc et coups de main près de chez toi,
             avec un paiement bloqué jusqu&apos;à la remise en main propre.
@@ -46,7 +46,7 @@ export function SiteFooter() {
             ))}
           </ul>
           <p className="mt-4 text-sm text-white/60">
-            Paiements traités par Stripe. Studeals ne voit ni ne stocke jamais tes données de carte.
+            Paiements traités par Stripe. FIGO ne voit ni ne stocke jamais tes données de carte.
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-sm text-white/50 md:flex-row md:justify-between md:px-8">
-          <p>© {new Date().getFullYear()} Studeals. Entre particuliers, zéro pro.</p>
+          <p>© {new Date().getFullYear()} FIGO. Entre particuliers, zéro pro.</p>
           <p>Fait pour les 18-25 ans, à Lille, Reims et Paris.</p>
         </div>
       </div>

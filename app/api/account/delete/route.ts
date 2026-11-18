@@ -26,7 +26,7 @@ export async function POST(req: Request) {
     .in("status", ["pending", "held", "disputed"]);
   if (count) return jsonError("Termine d'abord tes ventes, achats ou litiges en cours.", 409);
 
-  // Abonnement Studeals+ : résilié immédiatement
+  // Abonnement FIGO+ : résilié immédiatement
   if (profile.stripe_customer_id) {
     const subs = await stripe.subscriptions.list({ customer: profile.stripe_customer_id, status: "active" });
     await Promise.all(subs.data.map((s) => stripe.subscriptions.cancel(s.id)));

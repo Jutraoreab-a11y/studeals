@@ -6,7 +6,7 @@ import { FEE_PERCENT as DEFAULT_FEE_PERCENT, MIN_FEE_CENTS as DEFAULT_MIN_FEE_CE
 // au lieu de faire planter tout le déploiement.
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_cle_absente", {
   typescript: true,
-  appInfo: { name: "Studeals" },
+  appInfo: { name: "FIGO" },
 });
 
 const FEE_PERCENT = Number(process.env.PLATFORM_FEE_PERCENT ?? DEFAULT_FEE_PERCENT);
@@ -17,7 +17,7 @@ export function toCents(euros: number) {
   return Math.round(euros * 100);
 }
 
-/** Commission Studeals : pourcentage, avec un plancher (voir lib/pricing.ts). */
+/** Commission FIGO : pourcentage, avec un plancher (voir lib/pricing.ts). */
 export function platformFeeCents(amountCents: number) {
   return feeCents(amountCents, FEE_PERCENT, MIN_FEE);
 }

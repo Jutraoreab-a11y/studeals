@@ -102,7 +102,7 @@ export function NewListingForm({ cityId, userId }: { cityId: string; userId: str
 
       {isRoom && (
         <p className="rounded-2xl bg-sticker/60 p-4 text-sm">
-          Tu signales une chambre libre ou tu cherches un·e coloc. Studeals ne fait que la mise en relation : le bail
+          Tu signales une chambre libre ou tu cherches un·e coloc. FIGO ne fait que la mise en relation : le bail
           se régularise directement avec le propriétaire. Interdit : sous-louer sans accord, ou faire payer la
           reprise du bail.
         </p>

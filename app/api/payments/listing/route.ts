@@ -50,7 +50,7 @@ export async function POST(req: Request) {
     sellerId: listing.seller_id,
     amountEuros: Number(listing.price),
     customerId,
-    description: `Studeals — ${listing.title}`,
+    description: `FIGO — ${listing.title}`,
   });
 
   return NextResponse.json(result);

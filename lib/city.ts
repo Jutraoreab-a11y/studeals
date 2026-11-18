@@ -5,7 +5,7 @@ export const CITIES = [
 ] as const;
 
 export type CitySlug = (typeof CITIES)[number]["slug"];
-export const CITY_COOKIE = "studeals_city";
+export const CITY_COOKIE = "figo_city";
 
 export function isCitySlug(v: string | undefined): v is CitySlug {
   return CITIES.some((c) => c.slug === v);

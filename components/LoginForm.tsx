@@ -225,7 +225,7 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
       )}
 
       <p className="text-xs text-ink-soft">
-        Studeals est réservé aux 18-25 ans : ton âge est vérifié avec ta pièce d&apos;identité avant toute vente ou achat.
+        FIGO est réservé aux 18-25 ans : ton âge est vérifié avec ta pièce d&apos;identité avant toute vente ou achat.
       </p>
     </form>
   );

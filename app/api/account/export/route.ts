@@ -41,7 +41,7 @@ export async function GET() {
   return new Response(JSON.stringify(body, null, 2), {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "Content-Disposition": `attachment; filename="mes-donnees-studeals.json"`,
+      "Content-Disposition": `attachment; filename="mes-donnees-figo.json"`,
       "Cache-Control": "no-store",
     },
   });

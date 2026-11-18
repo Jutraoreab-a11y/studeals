@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { PartnerForm } from "./PartnerForm";
 
-export const metadata = { title: "Devenir bar partenaire — Studeals" };
+export const metadata = { title: "Devenir bar partenaire — FIGO" };
 
 export default async function PartnersPage() {
   const supabase = await createClient();
@@ -11,14 +11,14 @@ export default async function PartnersPage() {
     <div className="pt-6">
       <h1 className="font-display text-4xl font-extrabold leading-none">Remplis ton bar les soirs creux.</h1>
       <p className="mt-3 text-lg text-ink-soft">
-        Studeals montre à des milliers d&apos;étudiants de ta ville où sortir ce soir. Tu proposes une réduction,
+        FIGO montre à des milliers d&apos;étudiants de ta ville où sortir ce soir. Tu proposes une réduction,
         on t&apos;envoie du monde.
       </p>
 
       <dl className="mt-8 space-y-5">
         <div>
           <dt className="font-semibold">Gratuit pour toi</dt>
-          <dd className="text-ink-soft">Aucun abonnement, aucune commission. Ta seule contrepartie : une offre réservée aux membres Studeals+.</dd>
+          <dd className="text-ink-soft">Aucun abonnement, aucune commission. Ta seule contrepartie : une offre réservée aux membres FIGO+.</dd>
         </div>
         <div>
           <dt className="font-semibold">Tu sais combien vont venir</dt>

@@ -20,7 +20,7 @@ export function VipButton() {
   return (
     <div>
       <button onClick={go} disabled={busy} className="w-full rounded-full bg-sticker py-4 font-semibold text-ink">
-        {busy ? "Ouverture…" : "Passer Studeals+ pour 4,99 €/mois"}
+        {busy ? "Ouverture…" : "Passer FIGO+ pour 4,99 €/mois"}
       </button>
       {error && <p role="alert" className="mt-2 text-sm text-signal">{error}</p>}
     </div>

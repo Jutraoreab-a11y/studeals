@@ -6,7 +6,7 @@ let configured = false;
 function setup() {
   if (configured) return;
   webpush.setVapidDetails(
-    `mailto:${process.env.SUPPORT_EMAIL ?? "support@studeals.fr"}`,
+    `mailto:${process.env.SUPPORT_EMAIL ?? "support@figo.fr"}`,
     process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
     process.env.VAPID_PRIVATE_KEY!,
   );

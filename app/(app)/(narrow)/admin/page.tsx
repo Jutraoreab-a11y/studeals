@@ -16,7 +16,7 @@ const TABS = [
   { key: "dac7", label: "DAC7" },
 ] as const;
 
-export const metadata = { title: "Admin — Studeals", robots: { index: false } };
+export const metadata = { title: "Admin — FIGO", robots: { index: false } };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; year?: string }> }) {
   if (!(await getSessionUser())) return <Gate reason="login" next="/admin" />;

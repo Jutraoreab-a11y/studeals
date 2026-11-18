@@ -1,5 +1,5 @@
 -- =====================================================================
--- Studeals — compte & paramètres :
+-- FIGO — compte & paramètres :
 -- prénom affiché, photo de profil, comptes créés par téléphone,
 -- synchronisation email/téléphone, mot de passe, suppression de compte.
 -- =====================================================================

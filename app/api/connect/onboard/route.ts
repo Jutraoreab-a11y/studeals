@@ -20,7 +20,7 @@ export async function POST() {
       email: profile.email ?? undefined,
       business_type: "individual",
       capabilities: { transfers: { requested: true } },
-      business_profile: { product_description: "Vente entre particuliers / micro-services sur Studeals" },
+      business_profile: { product_description: "Vente entre particuliers / micro-services sur FIGO" },
       metadata: { user_id: profile.id },
     });
     accountId = account.id;

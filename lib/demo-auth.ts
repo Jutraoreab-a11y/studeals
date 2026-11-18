@@ -14,7 +14,7 @@
  */
 import type { UserProfile } from "@/types/database";
 
-export const DEMO_COOKIE = "studeals_demo";
+export const DEMO_COOKIE = "figo_demo";
 export const DEMO_USER_ID = "00000000-0000-4000-8000-00000000d3e0";
 export const DEMO_MAX_AGE = 60 * 60 * 24 * 7; // 7 jours
 

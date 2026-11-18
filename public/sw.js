@@ -1,5 +1,5 @@
 // Service worker : installabilité, page hors-ligne, notifications push.
-const CACHE = "studeals-v2";
+const CACHE = "figo-v3";
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/offline.html", "/icon-192.png"])));
@@ -14,7 +14,7 @@ self.addEventListener("fetch", (e) => {
 });
 
 self.addEventListener("push", (e) => {
-  let data = { title: "Studeals", body: "", href: "/", tag: "default" };
+  let data = { title: "FIGO", body: "", href: "/", tag: "default" };
   try { data = { ...data, ...e.data.json() }; } catch {}
   const sos = data.tag === "sos";
   e.waitUntil(

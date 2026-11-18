@@ -95,7 +95,7 @@ function PayForm({ transactionId, amountLabel }: { transactionId: string; amount
       </button>
       {error && <p role="alert" className="text-sm text-signal">{error}</p>}
       <p className="text-xs text-ink-soft">
-        L&apos;argent reste bloqué chez Studeals jusqu&apos;à ce que tu donnes ton code au vendeur.
+        L&apos;argent reste bloqué chez FIGO jusqu&apos;à ce que tu donnes ton code au vendeur.
       </p>
     </div>
   );

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Studeals",
-    short_name: "Studeals",
+    name: "FIGO",
+    short_name: "FIGO",
     description: "Seconde main, coloc et coups de main entre 18-25 ans.",
     start_url: "/",
     display: "standalone",

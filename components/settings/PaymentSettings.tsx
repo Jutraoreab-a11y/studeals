@@ -34,7 +34,7 @@ export function PaymentSettings({ verified, payoutsEnabled, premium, children }:
   }
 
   return (
-    <Section title="Paiements" note="Ton IBAN est saisi sur la page sécurisée de Stripe : Studeals ne le voit jamais en entier.">
+    <Section title="Paiements" note="Ton IBAN est saisi sur la page sécurisée de Stripe : FIGO ne le voit jamais en entier.">
       <Row
         label="Compte bancaire"
         sub={!verified ? "Disponible après la vérification d'identité"
@@ -46,7 +46,7 @@ export function PaymentSettings({ verified, payoutsEnabled, premium, children }:
         )}
       />
       <Row
-        label="Studeals+"
+        label="FIGO+"
         sub={premium ? "Actif, 4,99 €/mois. Résiliable à tout moment." : "Affluence des bars et réductions partenaires, 4,99 €/mois"}
         action={
           <button onClick={() => go("vip", premium ? "/api/subscription/portal" : "/api/subscription/checkout")} disabled={!!busy} className={linkBtn}>

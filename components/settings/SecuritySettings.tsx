@@ -161,7 +161,7 @@ export function SecuritySettings({ email, phone, passwordSetAt }: {
 
       <Row
         label="Autres appareils"
-        sub="Déconnecte Studeals partout sauf ici"
+        sub="Déconnecte FIGO partout sauf ici"
         action={<button onClick={signOutOthers} disabled={busy} className={linkBtn}>Déconnecter</button>}
       />
     </Section>

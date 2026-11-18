@@ -23,7 +23,7 @@ export async function POST(req: Request) {
 
   const jobs: Promise<unknown>[] = [];
   if (user.notify_push) {
-    jobs.push(sendPush(n.user_id, { title: n.kind === "sos" ? "Mode SOS" : "Studeals", body: n.title, href: n.href ?? "/", tag: n.kind }));
+    jobs.push(sendPush(n.user_id, { title: n.kind === "sos" ? "Mode SOS" : "FIGO", body: n.title, href: n.href ?? "/", tag: n.kind }));
   }
   if (user.notify_email && user.email && EMAIL_KINDS.has(n.kind)) {
     jobs.push(sendEmail(user.email, n.title.slice(0, 90), n.title, n.href ?? "/account"));

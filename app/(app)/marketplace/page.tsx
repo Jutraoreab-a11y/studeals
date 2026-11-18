@@ -70,7 +70,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
       {filter === "room" && (
         <p className="mt-4 rounded-2xl bg-white p-4 text-sm">
           Mise en relation uniquement. Le bail se signe directement avec le propriétaire : aucune sous-location
-          ni reprise de bail payante sur Studeals.
+          ni reprise de bail payante sur FIGO.
         </p>
       )}
 

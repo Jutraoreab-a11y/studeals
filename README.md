@@ -1,4 +1,4 @@
-# Studeals — Super-app P2P 18-25 ans
+# FIGO — Super-app P2P 18-25 ans
 
 Next.js 15 (App Router) · Supabase (Auth, Postgres, RLS, Realtime, Storage) · Stripe (Connect, Billing, Identity) · Tailwind v4 · PWA.
 
@@ -18,15 +18,15 @@ Next.js 15 (App Router) · Supabase (Auth, Postgres, RLS, Realtime, Storage) · 
 | Modération | bouton « Signaler » | Annonces, missions, profils ; masquage auto à 3 signalements ; décision motivée (DSA) |
 | Admin | `/admin` | Litiges, signalements, bans, bars partenaires et réductions, export DAC7 |
 | Notifications | push + email | Push web (SOS, ventes, messages), emails transactionnels via Resend |
-| Légal | `/legal/*` | CGU, CGV Studeals+, mentions légales, confidentialité (modèles à compléter) |
+| Légal | `/legal/*` | CGU, CGV FIGO+, mentions légales, confidentialité (modèles à compléter) |
 | Bars | `/partenaires` | Formulaire de candidature public, validation admin |
 | Connexion | en-tête | Fenêtre par-dessus la page : code email/SMS ou mot de passe. On reste sur la page |
 | En-tête | toutes les pages | Ville, messages (pastille non lus), ⚙️ Paramètres, avatar avec menu du compte |
-| Paramètres | `/settings` | Photo, prénom, ville, email, téléphone, mot de passe, appareils, IBAN, Studeals+, DAC7, notifications, export RGPD, suppression du compte |
+| Paramètres | `/settings` | Photo, prénom, ville, email, téléphone, mot de passe, appareils, IBAN, FIGO+, DAC7, notifications, export RGPD, suppression du compte |
 | Profil | `/account` | IBAN (Connect), abonnement / résiliation, ventes/achats, notifications, alertes mots-clés |
 
 ## Ouvrir dans VS Code
-1. Dézippe le dossier, puis dans VS Code : **Fichier > Ouvrir le dossier…** et choisis `studeals`.
+1. Dézippe le dossier, puis dans VS Code : **Fichier > Ouvrir le dossier…** et choisis le dossier du projet (`studeals`, le nom du dépôt GitHub).
 2. Accepte l'installation des extensions recommandées (Tailwind, Prettier, ESLint, Supabase, Stripe).
 3. Terminal intégré (**Ctrl+ù** ou **Terminal > Nouveau terminal**) :
    ```bash
@@ -44,7 +44,7 @@ Next.js 15 (App Router) · Supabase (Auth, Postgres, RLS, Realtime, Storage) · 
 
 ## Mode démo (temporaire)
 La connexion et l'inscription ne bloquent jamais : champs vides, clés Supabase absentes ou erreur Supabase,
-l'utilisateur est connecté avec une **session locale fictive** (cookie `studeals_demo`, 7 jours).
+l'utilisateur est connecté avec une **session locale fictive** (cookie `figo_demo`, 7 jours).
 - Un bandeau jaune « Mode démo » s'affiche sous l'en-tête.
 - La session démo n'a **aucun droit réel** : les routes API de paiement, Stripe, compte et admin répondent
   « Mode démo : cette action nécessite un vrai compte » (403). Rien n'est écrit en base.
@@ -68,7 +68,7 @@ l'utilisateur est connecté avec une **session locale fictive** (cookie `studeal
    - Auth > URL configuration : ajouter `https://ton-domaine/auth/callback`.
 3. **Stripe** (mode test d'abord) :
    - Activer Connect (Express, France), Identity, Apple Pay / Google Pay.
-   - Créer le produit Studeals+ à 4,99 €/mois → `STRIPE_PRICE_VIP_MONTHLY`.
+   - Créer le produit FIGO+ à 4,99 €/mois → `STRIPE_PRICE_VIP_MONTHLY`.
    - Configurer le portail client (résiliation autorisée).
    - Webhook vers `/api/webhooks/stripe` avec : `payment_intent.succeeded`, `payment_intent.payment_failed`,
      `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`,
@@ -97,7 +97,7 @@ l'utilisateur est connecté avec une **session locale fictive** (cookie `studeal
 ## Avant la mise en production
 - **Documents légaux** : remplir tous les [crochets] de `lib/legal-content.tsx` et faire relire par un avocat
   (plateforme de mise en relation, DSA, RGPD, DAC7, missions rémunérées).
-- **Médiateur de la consommation** : adhésion obligatoire pour Studeals+ (ex. CM2C, Medicys).
+- **Médiateur de la consommation** : adhésion obligatoire pour FIGO+ (ex. CM2C, Medicys).
 - **DAC7** : s'inscrire comme opérateur de plateforme auprès de la DGFiP ; export annuel depuis `/admin` ;
   récapitulatif annuel à envoyer à chaque vendeur avant le 31 janvier (art. 242 bis CGI).
 - **Bars partenaires** : aucun lieu n'est pré-rempli. Démarcher les bars, les faire candidater sur `/partenaires`,

@@ -33,7 +33,7 @@ export function InstallVisual() {
                 <span className="grid aspect-square w-full place-items-center rounded-[0.9rem] bg-sticker shadow-[0_0_0_3px_#fff]">
                   <span className="font-display text-xl font-extrabold text-[#1a1b4b]">s</span>
                 </span>
-                <span className="mt-1 text-[10px] font-semibold text-white">Studeals</span>
+                <span className="mt-1 text-[10px] font-semibold text-white">FIGO</span>
               </span>
             </div>
             <div className="mt-auto mb-4 grid grid-cols-4 gap-3 rounded-[1.4rem] bg-white/15 p-2.5">

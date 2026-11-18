@@ -47,7 +47,7 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
   return (
     <div className="mx-auto max-w-5xl pt-4 md:pt-10">
       {vip === "welcome" && (
-        <p role="status" className="mb-4 rounded-2xl bg-sticker p-4 font-semibold">Bienvenue dans Studeals+. Tout est débloqué.</p>
+        <p role="status" className="mb-4 rounded-2xl bg-sticker p-4 font-semibold">Bienvenue dans FIGO+. Tout est débloqué.</p>
       )}
 
       <section aria-label="Météo des soirées" className="rounded-3xl bg-ink p-5 text-white md:p-10">
@@ -90,7 +90,7 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
                   {premium ? (
                     <p className="font-display text-lg font-bold">{heatBy.get(v.id) ?? 0} y vont</p>
                   ) : (
-                    <p aria-label="Réservé à Studeals+" className="font-display select-none text-lg font-bold blur-sm">12 y vont</p>
+                    <p aria-label="Réservé à FIGO+" className="font-display select-none text-lg font-bold blur-sm">12 y vont</p>
                   )}
                 </div>
                 <div className="rounded-xl bg-paper p-3">
@@ -117,7 +117,7 @@ export default async function NightlifePage({ searchParams }: { searchParams: Pr
               Affluence bar par bar et réductions partenaires. Résiliable à tout moment.
             </p>
           </div>
-          <div className="md:w-80">{session ? <VipButton /> : <LoginButton reason="Connecte-toi pour passer Studeals+." />}</div>
+          <div className="md:w-80">{session ? <VipButton /> : <LoginButton reason="Connecte-toi pour passer FIGO+." />}</div>
         </section>
       )}
     </div>

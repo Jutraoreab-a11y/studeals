@@ -45,9 +45,9 @@ const STATS = [
 ];
 
 const INSTALL_STEPS = [
-  { title: "Ouvre studeals dans ton navigateur", text: "Safari sur iPhone, Chrome sur Android." },
+  { title: "Ouvre FIGO dans ton navigateur", text: "Safari sur iPhone, Chrome sur Android." },
   { title: "Touche « Partager » puis « Sur l'écran d'accueil »", text: "Sur Android : menu (les trois points) puis « Installer l'application »." },
-  { title: "Lance Studeals depuis l'icône", text: "Plein écran, notifications SOS, comme une vraie app." },
+  { title: "Lance FIGO depuis l'icône", text: "Plein écran, notifications SOS, comme une vraie app." },
 ];
 
 export default function Home() {
@@ -124,7 +124,7 @@ export default function Home() {
       </section>
 
       {/* ---------- Bande de preuves ---------- */}
-      <section aria-label="Studeals en chiffres" className="bg-sticker">
+      <section aria-label="FIGO en chiffres" className="bg-sticker">
         <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-4 py-10 md:grid-cols-4 md:px-8">
           {STATS.map((s) => (
             <div key={s.label} className="text-[#1a1b4b]">
@@ -147,7 +147,7 @@ export default function Home() {
         <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] bg-[#1a1b4b] p-7 text-white md:grid-cols-[1.3fr_1fr] md:p-12">
           <div>
             <h2 id="install" className="font-display text-3xl font-extrabold leading-tight md:text-5xl">
-              Ajoute Studeals à ton écran d&apos;accueil.
+              Ajoute FIGO à ton écran d&apos;accueil.
             </h2>
             <p className="mt-3 text-lg text-white/75">Pas besoin de store, 20 secondes chrono.</p>
             <ol className="mt-8 space-y-5">

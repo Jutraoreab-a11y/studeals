@@ -1,5 +1,5 @@
 -- =====================================================================
--- Studeals — avis après transaction + règles de prix.
+-- FIGO — avis après transaction + règles de prix.
 -- =====================================================================
 
 -- ---------- Règles de prix (voir lib/pricing.ts) ----------

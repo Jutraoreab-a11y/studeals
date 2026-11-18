@@ -44,7 +44,7 @@ export function TaxInfoForm({ userId, initial, salesCount, gross, servicesCount 
       <p className="font-semibold">Infos fiscales (DAC7)</p>
       <p className="mt-1 text-sm text-ink-soft">
         Cette année : {salesCount} vente{salesCount > 1 ? "s" : ""} ({gross.toFixed(0)} €), {servicesCount} mission
-        {servicesCount > 1 ? "s" : ""} payée{servicesCount > 1 ? "s" : ""}. La loi (DAC7) oblige Studeals à transmettre
+        {servicesCount > 1 ? "s" : ""} payée{servicesCount > 1 ? "s" : ""}. La loi (DAC7) oblige FIGO à transmettre
         au fisc les vendeurs qui dépassent 30 ventes ou 2 000 € sur l&apos;année, et tous ceux qui sont payés pour des
         missions. Ça ne veut pas dire que tu dois payer des impôts : revendre tes propres affaires d&apos;occasion est en
         général exonéré. Les revenus de missions, eux, sont à déclarer.

@@ -15,9 +15,9 @@ const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-br
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Studeals",
+  title: "FIGO",
   description: "Seconde main, coloc et coups de main entre 18-25 ans. Zéro pro.",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Studeals" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "FIGO" },
 };
 
 export const viewport: Viewport = {

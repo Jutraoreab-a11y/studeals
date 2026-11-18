@@ -1,5 +1,5 @@
 -- =====================================================================
--- Studeals — confiance & conformité :
+-- FIGO — confiance & conformité :
 -- litiges, expiration du séquestre, modération, admin, push/email,
 -- bars partenaires réels, données fiscales DAC7, acceptation des CGU.
 -- =====================================================================

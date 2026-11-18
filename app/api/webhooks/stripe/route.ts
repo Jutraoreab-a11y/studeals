@@ -161,7 +161,7 @@ async function onIdentityVerified(sessionId: string) {
     await supabaseAdmin.from("notifications").insert({
       user_id: userId,
       kind: "verification_refused",
-      title: "Studeals est réservé aux 18-25 ans : ton compte ne peut pas obtenir le badge.",
+      title: "FIGO est réservé aux 18-25 ans : ton compte ne peut pas obtenir le badge.",
     });
   }
 }

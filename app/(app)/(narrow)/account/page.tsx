@@ -132,7 +132,7 @@ export default async function AccountPage() {
 
       <footer className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-ink-soft">
         <Link href="/legal/cgu" className="underline">CGU</Link>
-        <Link href="/legal/cgv" className="underline">CGV Studeals+</Link>
+        <Link href="/legal/cgv" className="underline">CGV FIGO+</Link>
         <Link href="/legal/confidentialite" className="underline">Confidentialité</Link>
         <Link href="/legal/mentions" className="underline">Mentions légales</Link>
         <Link href="/partenaires" className="underline">Bars partenaires</Link>

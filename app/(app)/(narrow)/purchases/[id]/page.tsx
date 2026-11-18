@@ -72,7 +72,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
           </p>
           <ValidateCodeForm transactionId={tx.id} />
           <p className="text-sm text-ink-soft">
-            Tu recevras {euros(Number(tx.amount) - Number(tx.platform_fee))} après la commission Studeals.
+            Tu recevras {euros(Number(tx.amount) - Number(tx.platform_fee))} après la commission FIGO.
           </p>
         </>
       ))}
@@ -94,7 +94,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
           </p>
           <p className="mt-1 text-sm text-ink-soft">
             {dispute.status === "open"
-              ? "L'équipe Studeals examine la situation. Vous recevrez tous les deux la décision par email et notification."
+              ? "L'équipe FIGO examine la situation. Vous recevrez tous les deux la décision par email et notification."
               : dispute.resolution_note}
           </p>
         </section>

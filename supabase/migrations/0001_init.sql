@@ -1,5 +1,5 @@
 -- =====================================================================
--- Studeals — schéma initial
+-- FIGO — schéma initial
 -- Principes :
 --   * public.users est un miroir 1-1 de auth.users (créé par trigger).
 --   * Les colonnes sensibles (is_premium, is_verified, stripe_*) ne sont

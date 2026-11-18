@@ -37,7 +37,7 @@ export function ReportButton({ targetType, targetId, label = "Signaler" }: {
             {state === "done" ? (
               <>
                 <p className="font-display text-xl font-bold">Merci, c&apos;est envoyé.</p>
-                <p className="mt-1 text-ink-soft">L&apos;équipe Studeals examine chaque signalement. Au bout de 3 signalements, le contenu est masqué en attendant.</p>
+                <p className="mt-1 text-ink-soft">L&apos;équipe FIGO examine chaque signalement. Au bout de 3 signalements, le contenu est masqué en attendant.</p>
                 <button onClick={() => setOpen(false)} className="mt-4 w-full rounded-full bg-ink py-3.5 font-semibold text-white">Fermer</button>
               </>
             ) : (

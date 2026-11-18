@@ -4,13 +4,13 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { stripe, getOrCreateCustomer } from "@/lib/stripe";
 import { jsonError, demoBlocked } from "@/lib/api";
 
-/** Checkout Session Stripe Billing — Studeals+ à 4,99 €/mois. */
+/** Checkout Session Stripe Billing — FIGO+ à 4,99 €/mois. */
 export async function POST() {
   const session = await getSessionUser({ allowDemo: false });
   if (!session && (await isDemoSession())) return demoBlocked();
   if (!session) return jsonError("Connecte-toi.", 401);
   const { profile } = session;
-  if (profile.is_premium) return jsonError("Tu es déjà Studeals+.", 409);
+  if (profile.is_premium) return jsonError("Tu es déjà FIGO+.", 409);
 
   const customerId = await getOrCreateCustomer(profile.id, profile.email, profile.stripe_customer_id);
   if (!profile.stripe_customer_id) {

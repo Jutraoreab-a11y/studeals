@@ -98,7 +98,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         <p className="mt-6 text-xs text-ink-soft">
           Vente entre particuliers : le vendeur n&apos;est pas un professionnel, le droit de la consommation
           (garantie légale de conformité, droit de rétractation) ne s&apos;applique pas. Ton paiement reste protégé par
-          le séquestre Studeals et la procédure de litige.
+          le séquestre FIGO et la procédure de litige.
         </p>
       )}
       {!isOwner && session && (

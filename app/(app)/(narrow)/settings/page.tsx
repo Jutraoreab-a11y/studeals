@@ -11,7 +11,7 @@ import { SecuritySettings } from "@/components/settings/SecuritySettings";
 import { PaymentSettings, VerificationSettings } from "@/components/settings/PaymentSettings";
 import { DataSettings, LogoutButton } from "@/components/settings/DataSettings";
 
-export const metadata = { title: "Paramètres — Studeals" };
+export const metadata = { title: "Paramètres — FIGO" };
 
 export default async function SettingsPage() {
   const session = await getSessionUser();
