@@ -6,6 +6,7 @@ import { Marquee } from "@/components/landing/Marquee";
 import { EscrowStory } from "@/components/landing/EscrowStory";
 import { Universes } from "@/components/landing/Universes";
 import { FinalCta } from "@/components/landing/FinalCta";
+import Promesse from "@/components/landing/Promesse";
 
 const QUICK_TRUST = [
   "Paiement sécurisé par Stripe",
@@ -100,6 +101,8 @@ export default function Home() {
         </div>
       </div>
       </section>
+
+      <Promesse />
 
       <Marquee />
 
