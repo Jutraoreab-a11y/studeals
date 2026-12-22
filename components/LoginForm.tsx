@@ -108,6 +108,19 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
     }
   }
 
+  async function google() {
+    const supabase = safeSupabase();
+    if (!supabase) return setError("Service de connexion indisponible.");
+    setBusy(true);
+    setError(null);
+    // Après Google, on revient sur la page en cours (ou sur la destination prévue depuis /auth/login).
+    const here = window.location;
+    const next = here.pathname.startsWith("/auth/") ? new URLSearchParams(here.search).get("next") : here.pathname + here.search;
+    const redirectTo = `${here.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`;
+    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+    if (error) { setBusy(false); setError("Connexion Google impossible pour le moment."); }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
@@ -216,6 +229,10 @@ export function LoginForm({ onSuccess }: { onSuccess: (r: AuthResult) => void })
 
       <button disabled={busy} className={cta}>
         {busy ? "Un instant…" : register ? "S'inscrire" : useCode ? (isEmail ? "Recevoir un code par email" : "Recevoir un code par SMS") : "Se connecter"}
+      </button>
+
+      <button type="button" onClick={google} disabled={busy} className="w-full rounded-full border-2 border-ink py-3.5 text-lg font-semibold disabled:opacity-60">
+        Continuer avec Google
       </button>
 
       {!register && (
