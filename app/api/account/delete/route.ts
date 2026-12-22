@@ -1,63 +1,38 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient, getSessionUser, isDemoSession } from "@/lib/supabase/server";
+import { jsonError, readBody } from "@/lib/api";
+import { deletePhotos } from "@/lib/photos";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { stripe } from "@/lib/stripe";
-import { jsonError, demoBlocked } from "@/lib/api";
+import { createClient, getProfile } from "@/lib/supabase/server";
 
-const Body = z.object({ confirm: z.literal("SUPPRIMER") });
-
-/**
- * Suppression du compte.
- * Les transactions et infos fiscales sont conservées (obligation légale, 10 ans),
- * donc le profil est anonymisé plutôt qu'effacé, et la connexion est bloquée.
- */
+/** Suppression du compte : contenus effacés, profil anonymisé, connexion bloquée. */
 export async function POST(req: Request) {
-  const session = await getSessionUser({ allowDemo: false });
-  if (!session && (await isDemoSession())) return demoBlocked();
-  if (!session) return jsonError("Connecte-toi.", 401);
-  const { profile } = session;
-  if (!Body.safeParse(await req.json().catch(() => null)).success) return jsonError("Tape SUPPRIMER pour confirmer.");
+  const me = await getProfile();
+  if (!me) return jsonError("Connecte-toi.", 401);
+  if (!(await readBody(req, z.object({ confirm: z.literal("SUPPRIMER") })))) return jsonError("Tape SUPPRIMER pour confirmer.");
 
-  const { count } = await supabaseAdmin
-    .from("transactions")
-    .select("id", { count: "exact", head: true })
-    .or(`buyer_id.eq.${profile.id},seller_id.eq.${profile.id}`)
-    .in("status", ["pending", "held", "disputed"]);
-  if (count) return jsonError("Termine d'abord tes ventes, achats ou litiges en cours.", 409);
-
-  // Abonnement FIGO+ : résilié immédiatement
-  if (profile.stripe_customer_id) {
-    const subs = await stripe.subscriptions.list({ customer: profile.stripe_customer_id, status: "active" });
-    await Promise.all(subs.data.map((s) => stripe.subscriptions.cancel(s.id)));
-  }
-
+  const { data: mine } = await supabaseAdmin.from("listings").select("images").eq("seller_id", me.id);
   await Promise.all([
-    supabaseAdmin.from("listings").update({ status: "removed" }).eq("seller_id", profile.id).eq("status", "active"),
-    supabaseAdmin.from("gigs").update({ status: "cancelled" }).eq("requester_id", profile.id).eq("status", "open"),
-    supabaseAdmin.from("gig_applications").delete().eq("worker_id", profile.id),
-    supabaseAdmin.from("alerts").delete().eq("user_id", profile.id),
-    supabaseAdmin.from("push_subscriptions").delete().eq("user_id", profile.id),
-    supabaseAdmin.from("nightlife_checkins").delete().eq("user_id", profile.id),
+    deletePhotos("listings", me.id, (mine ?? []).flatMap((l) => l.images as string[])),
+    me.avatar_url ? deletePhotos("avatars", me.id, [me.avatar_url]) : null,
+    supabaseAdmin.from("listings").delete().eq("seller_id", me.id),
+    supabaseAdmin.from("gigs").update({ status: "cancelled" }).eq("requester_id", me.id).in("status", ["open", "in_progress"]),
+    supabaseAdmin.from("gig_applications").delete().eq("worker_id", me.id),
+    supabaseAdmin.from("alerts").delete().eq("user_id", me.id),
+    supabaseAdmin.from("notifications").delete().eq("user_id", me.id),
+    supabaseAdmin.from("nightlife_checkins").delete().eq("user_id", me.id),
   ]);
 
-  // Déconnecte tous les appareils, puis bloque le compte d'authentification.
-  const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "global" });
-  await supabaseAdmin.auth.admin.updateUserById(profile.id, {
-    email: `supprime-${profile.id}@comptes-supprimes.invalid`, // libère l'adresse pour une future inscription
+  await (await createClient()).auth.signOut({ scope: "global" });
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(me.id, {
+    email: `supprime-${me.id}@comptes-supprimes.invalid`, // libère l'adresse pour une future inscription
+    user_metadata: { display_name: null, full_name: null, name: null, given_name: null, avatar_url: null, picture: null, email: null },
     ban_duration: "876000h",
   });
-
-  // Anonymisation en dernier : le trigger de synchro a recopié l'email factice juste au-dessus.
-  await supabaseAdmin
-    .from("users")
-    .update({
-      email: null, phone: null, display_name: null, avatar_url: null,
-      is_verified: false, is_premium: false, notify_email: false, notify_push: false,
-      deleted_at: new Date().toISOString(),
-    })
-    .eq("id", profile.id);
-
+  if (error) return jsonError("Suppression incomplète. Reconnecte-toi et réessaie.", 500);
+  // En dernier : la base vient de recopier l'adresse factice dans le profil.
+  await supabaseAdmin.from("users").update({
+    email: null, phone: null, display_name: null, avatar_url: null, city: null, birth_date: null, deleted_at: new Date().toISOString(),
+  }).eq("id", me.id);
   return NextResponse.json({ ok: true });
 }

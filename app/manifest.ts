@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "FIGO",
     short_name: "FIGO",
-    description: "Seconde main, coloc et coups de main entre 18-25 ans.",
+    description: "Les petites annonces des étudiants.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f3f4fb",
-    theme_color: "#1a1b4b",
+    background_color: "#0e0f22",
+    theme_color: "#0e0f22",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },

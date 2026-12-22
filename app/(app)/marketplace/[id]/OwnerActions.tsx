@@ -1,33 +1,43 @@
 "use client";
-import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { useState } from "react";
+import { useToast } from "@/components/Toaster";
+import { call } from "@/lib/auth-client";
 import type { ListingStatus } from "@/types/database";
 
-export function OwnerActions({ listingId, status }: { listingId: string; status: ListingStatus }) {
-  const supabase = createClient();
+export function OwnerActions({ id, status }: { id: string; status: ListingStatus }) {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [sure, setSure] = useState(false);
 
-  async function remove() {
-    if (!confirm("Supprimer cette annonce ?")) return;
+  async function set(next: ListingStatus, done: string) {
     setBusy(true);
-    const { error } = await supabase.from("listings").delete().eq("id", listingId);
-    if (error) { alert("Suppression impossible : une vente est en cours."); setBusy(false); return; }
-    router.replace("/account");
+    const { error } = await call(`/api/listings/${id}`, "PATCH", { status: next });
+    setBusy(false);
+    toast(error ?? done);
+    if (!error) router.refresh();
   }
-
-  if (status !== "active") {
-    return (
-      <a href="/account" className="block rounded-full bg-ink py-4 text-center font-semibold text-white">
-        Voir la vente en cours
-      </a>
-    );
+  async function remove() {
+    setBusy(true);
+    const { error } = await call(`/api/listings/${id}`, "DELETE");
+    if (error) { setBusy(false); return toast(error); }
+    toast("Annonce supprimée.");
+    router.replace("/account");
+    router.refresh();
   }
 
   return (
-    <button onClick={remove} disabled={busy} className="w-full rounded-full border-2 border-signal py-4 font-semibold text-signal">
-      Supprimer l&apos;annonce
-    </button>
+    <div className="card space-y-3">
+      <p className="font-semibold">C&apos;est ton annonce{status === "sold" ? " : elle est marquée vendue." : status === "reserved" ? " : elle est réservée." : "."}</p>
+      <div className="grid grid-cols-2 gap-2.5">
+        {status === "active" && <button disabled={busy} onClick={() => set("reserved", "Annonce réservée.")} className="btn btn-line">Réserver</button>}
+        {status !== "active" && <button disabled={busy} onClick={() => set("active", "Annonce remise en ligne.")} className="btn btn-line">Remettre en ligne</button>}
+        {status !== "sold" && <button disabled={busy} onClick={() => set("sold", "Bravo, c'est vendu.")} className="btn btn-main">Vendu</button>}
+        <Link href={`/marketplace/${id}/modifier`} className="btn btn-line">Modifier</Link>
+        <button disabled={busy} onClick={() => (sure ? remove() : setSure(true))} className="btn btn-line text-signal">{sure ? "Oui, supprimer" : "Supprimer"}</button>
+      </div>
+    </div>
   );
 }

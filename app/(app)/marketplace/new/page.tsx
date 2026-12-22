@@ -1,18 +1,14 @@
-import { getSessionUser } from "@/lib/supabase/server";
-import { getCurrentCity } from "@/lib/city-server";
-import { Gate } from "@/components/Gate";
-import { NewListingForm } from "./NewListingForm";
+import { ListingForm } from "@/components/ListingForm";
+import { requireProfile } from "@/lib/supabase/server";
+
+export const metadata = { title: "Publier une annonce | FIGO" };
 
 export default async function NewListingPage() {
-  const session = await getSessionUser();
-  if (!session) return <Gate reason="login" next="/marketplace/new" />;
-  if (!session.profile.is_verified) return <Gate reason="verify" next="/marketplace/new" />;
-  const city = await getCurrentCity();
-
+  const me = await requireProfile();
   return (
-    <div className="pt-4">
-      <h1 className="font-display text-3xl font-extrabold">Publier à {city.name}</h1>
-      <NewListingForm cityId={city.id} userId={session.profile.id} />
+    <div className="mx-auto max-w-2xl">
+      <h1 className="font-display text-4xl font-extrabold">Publier une annonce</h1>
+      <ListingForm city={me.city ?? ""} />
     </div>
   );
 }

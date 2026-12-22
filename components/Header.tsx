@@ -1,30 +1,19 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { CITIES, type CitySlug } from "@/lib/city";
-import { useSetCity } from "@/lib/use-set-city";
-import { signOutEverywhere } from "@/lib/auth-client";
-import type { HeaderUser } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
-import { TrustBadge } from "@/components/TrustBadge";
-import { useLogin } from "@/components/LoginProvider";
+import { logout } from "@/lib/auth-client";
+import { CATEGORIES } from "@/lib/listings";
+import type { HeaderUser } from "@/lib/profile";
 
-const DESKTOP_NAV = [
-  { href: "/marketplace", label: "Trouvailles" },
-  { href: "/gigs", label: "Coups de main" },
-  { href: "/nightlife", label: "Ce soir" },
-];
+const NAV = [["/marketplace", "Trouvailles"], ["/gigs", "Coups de main"], ["/nightlife", "Ce soir"]] as const;
 
-const cityLabel = (slug: string) => CITIES.find((c) => c.slug === slug)?.name ?? "Lille";
-
-export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null }) {
-  const [menu, setMenu] = useState<"city" | "account" | null>(null);
+export function Header({ user }: { user: HeaderUser }) {
+  const [menu, setMenu] = useState<"cat" | "account" | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
-  const router = useRouter();
-  const { setCity, pending } = useSetCity();
-  const { openLogin, toast } = useLogin();
 
   useEffect(() => setMenu(null), [path]);
   useEffect(() => {
@@ -36,127 +25,66 @@ export function Header({ city, user }: { city: CitySlug; user: HeaderUser | null
     return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
   }, [menu]);
 
-  async function logout() {
-    setMenu(null);
-    await signOutEverywhere();
-    router.refresh(); // on reste sur la page
-    toast("Déconnecté·e", "À bientôt sur FIGO.");
-  }
-
-  const icon = "relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white";
-  const item = "flex w-full items-center rounded-xl px-3.5 py-3 text-left font-semibold hover:bg-paper";
+  const close = () => setMenu(null);
+  const toggle = (m: "cat" | "account") => setMenu(menu === m ? null : m);
+  const item = "flex min-h-11 w-full items-center rounded-xl px-3.5 py-2.5 text-left font-semibold hover:bg-paper";
+  const panel = "absolute top-full rounded-2xl border-2 border-line bg-white p-2 shadow-2xl";
 
   return (
-    <header className="sticky top-0 z-30 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div ref={ref} className="relative mx-auto flex max-w-xl items-center justify-between gap-2 px-4 py-2.5 md:max-w-7xl md:px-8 md:py-3.5">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="font-display shrink-0 text-xl font-extrabold tracking-tight md:text-2xl">figo</Link>
-          <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
-            {DESKTOP_NAV.map((n) => {
-              const active = path.startsWith(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`font-semibold ${active ? "border-b-[3px] border-sticker pb-0.5" : "text-ink-soft hover:text-ink"}`}
-                >
-                  {n.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+    <header className="sticky top-0 z-30 border-b border-line bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+      <div ref={ref} className="relative mx-auto flex max-w-6xl items-center gap-2 px-4 py-2.5 md:gap-6 md:px-8">
+        <Link href="/espace" className="font-display text-2xl font-extrabold tracking-tight" aria-label="FIGO, mon espace">figo</Link>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => setMenu(menu === "city" ? null : "city")}
-            aria-haspopup="menu"
-            aria-expanded={menu === "city"}
-            aria-label={`Ville : ${cityLabel(city)}. Changer`}
-            disabled={pending}
-            className="flex h-9 items-center gap-1 rounded-full bg-white px-3 text-sm font-semibold"
-          >
-            {city === "paris" ? "Paris" : cityLabel(city)}
-            <svg aria-hidden viewBox="0 0 12 12" className="h-2.5 w-2.5"><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
+        <button onClick={() => toggle("cat")} aria-expanded={menu === "cat"} className="flex h-11 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold">
+          Catégories
+          <svg aria-hidden viewBox="0 0 12 12" className="h-2.5 w-2.5"><path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
+        </button>
+
+        <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
+          {NAV.map(([href, label]) => {
+            const active = path.startsWith(href);
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined}
+                className={`border-b-[3px] py-2 font-semibold ${active ? "border-sticker" : "border-transparent text-ink-soft hover:text-ink"}`}>{label}</Link>
+            );
+          })}
+        </nav>
+
+        <div className="ml-auto flex items-center gap-2">
+          <Link href="/messages" aria-label={user.unread ? `Messages, ${user.unread} non lus` : "Messages"} className="relative grid h-11 w-11 place-items-center rounded-full bg-white">
+            <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current" strokeWidth="2" strokeLinejoin="round"><path d="M4 5h16v11H8l-4 4z" /></svg>
+            {user.unread > 0 && <span className="absolute right-1 top-1 h-3 w-3 rounded-full bg-signal" />}
+          </Link>
+          <button onClick={() => toggle("account")} aria-expanded={menu === "account"} aria-label="Mon compte" className="rounded-full">
+            <Avatar name={user.name} url={user.avatarUrl} size={44} />
           </button>
-
-          {user ? (
-            <>
-              <Link href="/messages" aria-label={user.unread ? `Messages, ${user.unread} non lus` : "Messages"} className={icon}>
-                <svg aria-hidden viewBox="0 0 24 24" className="h-[19px] w-[19px] fill-none stroke-current" strokeWidth="2" strokeLinejoin="round"><path d="M4 5h16v11H8l-4 4z" /></svg>
-                {user.unread > 0 && <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-signal" />}
-              </Link>
-              <Link href="/settings" aria-label="Paramètres" className={icon}>
-                <svg aria-hidden viewBox="0 0 24 24" className="h-[19px] w-[19px] fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
-                </svg>
-              </Link>
-              <button
-                onClick={() => setMenu(menu === "account" ? null : "account")}
-                aria-haspopup="menu"
-                aria-expanded={menu === "account"}
-                aria-label="Mon compte"
-                className="rounded-full"
-              >
-                <Avatar name={user.name} url={user.avatarUrl} verified={user.verified} />
-              </button>
-            </>
-          ) : (
-            <button onClick={() => openLogin()} className="h-9 rounded-full bg-ink px-3.5 text-sm font-semibold text-white">
-              Se connecter
-            </button>
-          )}
         </div>
 
-        {menu === "city" && (
-          <div role="menu" aria-label="Choisir ta ville" className="absolute right-4 top-[calc(100%-2px)] w-60 rounded-2xl bg-white p-2 shadow-[0_14px_36px_#0b0c2a40]">
-            {CITIES.map((c) => (
-              <button
-                key={c.slug}
-                role="menuitemradio"
-                aria-checked={c.slug === city}
-                onClick={() => { setMenu(null); if (c.slug !== city) setCity(c.slug); }}
-                className={item}
-              >
-                {c.name}
-                {c.slug === city && <span aria-hidden className="ml-auto">✓</span>}
-              </button>
+        {menu === "cat" && (
+          <nav aria-label="Catégories" className={`${panel} inset-x-4 grid max-h-[70dvh] grid-cols-1 overflow-auto sm:grid-cols-2 md:inset-x-8 md:grid-cols-3 lg:grid-cols-4`}>
+            <Link href="/marketplace" onClick={close} className={item}>Toutes les annonces</Link>
+            {CATEGORIES.map((c) => (
+              <Link key={c} href={`/marketplace?cat=${encodeURIComponent(c)}`} prefetch={false} onClick={close} className={item}>{c}</Link>
             ))}
-          </div>
+          </nav>
         )}
 
-        {menu === "account" && user && (
-          <div role="menu" aria-label="Mon compte" className="absolute right-4 top-[calc(100%-2px)] w-[min(300px,calc(100vw-32px))] rounded-2xl bg-white p-2 shadow-[0_14px_36px_#0b0c2a40]">
-            <div className="flex items-center gap-3 px-2.5 pb-3 pt-2">
-              <Avatar name={user.name} url={user.avatarUrl} verified={user.verified} size={52} />
-              <div className="min-w-0">
-                <p className="truncate font-semibold">{user.name}</p>
-                {user.email && <p className="truncate text-xs text-ink-soft">{user.email}</p>}
-                <div className="mt-1">
-                  {user.verified ? <TrustBadge verified /> : <span className="text-xs font-bold text-signal">Identité non vérifiée</span>}
-                </div>
-              </div>
+        {menu === "account" && (
+          <div className={`${panel} right-4 w-[min(300px,calc(100vw-32px))] md:right-8`}>
+            <div className="border-b border-line px-3.5 pb-3 pt-2">
+              <p className="truncate font-semibold">{user.name}</p>
+              {user.email && <p className="truncate text-sm text-ink-soft">{user.email}</p>}
             </div>
-            <hr className="mx-1.5 my-1 border-ink/10" />
-            <Link role="menuitem" href="/account" className={item}>Mon profil</Link>
-            <Link role="menuitem" href="/messages" className={item}>
-              Messages{user.unread > 0 && <span className="ml-auto rounded-full bg-signal px-2 py-0.5 text-xs font-bold text-white">{user.unread}</span>}
-            </Link>
-            <Link role="menuitem" href="/settings" className={item}>Paramètres</Link>
-            {!user.verified && <Link role="menuitem" href="/auth/verify" className={`${item} text-signal`}>Obtenir mon Badge de Confiance</Link>}
-            {user.isAdmin && <Link role="menuitem" href="/admin" className={item}>Espace admin</Link>}
-            <hr className="mx-1.5 my-1 border-ink/10" />
-            <button role="menuitem" onClick={logout} className={item}>Se déconnecter</button>
+            <Link href="/espace" onClick={close} className={`${item} mt-1`}>Mon espace</Link>
+            <Link href="/account" onClick={close} className={item}>Mes annonces et alertes</Link>
+            <Link href="/settings" onClick={close} className={item}>Paramètres</Link>
+            {user.isAdmin && <Link href="/admin" onClick={close} className={item}>Administration</Link>}
+            <button disabled={leaving} onClick={() => { setLeaving(true); logout(); }} className={`${item} text-signal`}>
+              {leaving ? "Déconnexion…" : "Se déconnecter"}
+            </button>
           </div>
         )}
       </div>
-      {user?.demo && (
-        <p className="border-y border-sticker/60 bg-sticker/40 px-4 py-1.5 text-center text-xs font-semibold text-[#1a1b4b]">
-          Mode démo : tu explores sans compte réel. Paiements et enregistrements sont désactivés.
-        </p>
-      )}
     </header>
   );
 }

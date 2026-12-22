@@ -1,32 +1,26 @@
 "use client";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useToast } from "@/components/Toaster";
 import { createClient } from "@/lib/supabase/client";
 
-export function CheckinButton({ venueId, userId, going }: { venueId: string; userId: string; going: boolean }) {
-  const supabase = createClient();
+export function CheckinButton({ venueId, userId, today, going }: { venueId: string; userId: string; today: string; going: boolean }) {
   const router = useRouter();
+  const toast = useToast();
   const [on, setOn] = useState(going);
   const [busy, setBusy] = useState(false);
 
   async function toggle() {
+    const before = on;
+    setOn(!before); // réponse immédiate, corrigée si l'enregistrement échoue
     setBusy(true);
-    const today = new Date().toISOString().slice(0, 10);
-    const { error } = on
-      ? await supabase.from("nightlife_checkins").delete().eq("venue_id", venueId).eq("user_id", userId).eq("date", today)
-      : await supabase.from("nightlife_checkins").insert({ venue_id: venueId, user_id: userId, date: today });
+    const t = createClient().from("nightlife_checkins");
+    const { error } = before
+      ? await t.delete().eq("venue_id", venueId).eq("user_id", userId).eq("date", today)
+      : await t.insert({ venue_id: venueId, user_id: userId, date: today });
     setBusy(false);
-    if (!error) { setOn(!on); router.refresh(); }
+    if (error) { setOn(before); return toast("Impossible pour le moment. Réessaie."); }
+    router.refresh();
   }
-
-  return (
-    <button
-      onClick={toggle}
-      disabled={busy}
-      aria-pressed={on}
-      className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-sticker" : "bg-ink text-white"}`}
-    >
-      {on ? "J'y vais" : "J'y vais ce soir"}
-    </button>
-  );
+  return <button onClick={toggle} disabled={busy} aria-pressed={on} className={`btn w-full ${on ? "btn-main" : "btn-line"}`}>{on ? "J'y vais, c'est noté" : "J'y vais ce soir"}</button>;
 }

@@ -1,341 +1,127 @@
 import type { ReactNode } from "react";
+import { EDITEUR } from "@/lib/editeur";
 
 /*
- * MODÈLES DE DOCUMENTS LÉGAUX.
- * Rédigés pour coller au fonctionnement réel de l'app, mais ils ne remplacent
- * pas la relecture d'un avocat. Tout ce qui est entre [crochets] est à compléter.
+ * Textes calés sur le fonctionnement réel de FIGO. Ils ne remplacent pas la relecture d'un avocat.
+ * L'identité de l'éditeur se remplit dans lib/editeur.ts.
  */
 
 const H = ({ id, children }: { id?: string; children: ReactNode }) => (
-  <h2 id={id} className="font-display mt-8 scroll-mt-20 text-xl font-bold">{children}</h2>
+  <h2 id={id} className="font-display mt-9 scroll-mt-20 text-xl font-bold">{children}</h2>
 );
 const P = ({ children }: { children: ReactNode }) => <p className="mt-3">{children}</p>;
+const E = ({ k }: { k: keyof typeof EDITEUR }) => <>{EDITEUR[k] ?? <mark className="rounded bg-sticker px-1">à compléter avant l&apos;ouverture</mark>}</>;
+const UPDATED = "22 décembre 2026";
+
+const DATA: [string, string, string, string][] = [
+  ["Email, prénom, ville, photo de profil", "Compte et connexion", "Contrat", "Durée du compte"],
+  ["Mot de passe", "Connexion ; seule une empreinte illisible est gardée", "Contrat", "Durée du compte"],
+  ["Annonces, photos, demandes, alertes", "Fonctionnement du service", "Contrat", "Jusqu'à leur suppression ou celle du compte"],
+  ["Messages", "Échanges entre membres, modération", "Contrat", "Conservés pour l'autre personne, sans ton nom après suppression du compte"],
+  ["« J'y vais ce soir »", "Total affiché par bar, jamais ton nom", "Action volontaire", "Deux jours environ"],
+  ["Signalements", "Modération", "Obligation légale", "Le temps du traitement et des recours"],
+  ["Adresse IP", "Sécurité, limite du nombre de tentatives", "Intérêt légitime", "Quelques minutes à quelques jours"],
+];
 
 export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: ReactNode }> = {
   mentions: {
     title: "Mentions légales",
-    updated: "1er octobre 2026",
+    updated: UPDATED,
     body: (
       <>
         <H>Éditeur</H>
-        <P>
-          FIGO est édité par [RAISON SOCIALE], [FORME : SAS / SASU / EI] au capital de [MONTANT] €, immatriculée au
-          RCS de [VILLE] sous le numéro [SIREN], siège social : [ADRESSE]. N° de TVA intracommunautaire : [NUMÉRO].
-        </P>
-        <P>Directeur de la publication : [PRÉNOM NOM]. Contact : [EMAIL DE CONTACT], [TÉLÉPHONE].</P>
+        <P>FIGO est édité par : <E k="nom" />.</P>
+        <P>Immatriculation : <E k="siren" />.</P>
+        <P>Siège : <E k="adresse" />.</P>
+        <P>Directeur de la publication : <E k="directeur" />.</P>
+        <P>Contact, y compris pour les autorités et les utilisateurs au titre du règlement européen sur les services numériques : <E k="email" />.</P>
         <H>Hébergement</H>
-        <P>
-          Application hébergée par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Base de données
-          hébergée par Supabase Inc. dans la région [UE : Francfort / Paris].
-        </P>
+        <P>Site et base de données : Hetzner Online GmbH, Industriestraße 25, 91710 Gunzenhausen, Allemagne. Serveurs situés dans l&apos;Union européenne.</P>
         <H>Paiements</H>
-        <P>
-          Les paiements sont traités par Stripe Payments Europe Ltd. FIGO ne conserve aucune donnée de carte
-          bancaire. Les fonds des vendeurs sont versés via Stripe Connect.
-        </P>
-        <H>Point de contact unique (DSA)</H>
-        <P>
-          Autorités et utilisateurs peuvent joindre FIGO à [EMAIL DSA], en français ou en anglais.
-        </P>
+        <P>FIGO n&apos;encaisse aucun paiement et ne prend aucune commission. Les membres se règlent entre eux.</P>
       </>
     ),
   },
 
   cgu: {
-    title: "Conditions générales d'utilisation",
-    updated: "1er octobre 2026",
+    title: "Conditions d'utilisation",
+    updated: UPDATED,
     body: (
       <>
         <H>1. Ce qu&apos;est FIGO</H>
-        <P>
-          FIGO est une plateforme en ligne de mise en relation entre particuliers âgés de 18 à 25 ans, pour vendre
-          et acheter des objets d&apos;occasion, signaler des chambres en colocation, proposer de petits services et
-          partager des sorties. FIGO est un opérateur de plateforme au sens de l&apos;article L111-7 du Code de la
-          consommation : FIGO n&apos;est ni vendeur, ni acheteur, ni prestataire, ni bailleur, et n&apos;est pas
-          partie aux contrats conclus entre membres.
-        </P>
-
+        <P>FIGO publie des petites annonces entre particuliers : objets, colocations, petits services et sorties. FIGO n&apos;est ni vendeur, ni acheteur, ni bailleur, ni transporteur. Les accords se font directement entre membres.</P>
         <H>2. Qui peut s&apos;inscrire</H>
-        <P>
-          Pour utiliser FIGO, tu dois avoir entre 18 et 25 ans, agir à titre personnel et non professionnel, et
-          n&apos;avoir qu&apos;un seul compte. Vendre, acheter, publier une mission ou y répondre exige le Badge de
-          Confiance, obtenu après vérification de ta pièce d&apos;identité et d&apos;un selfie par notre prestataire
-          Stripe Identity. Ta date de naissance est lue sur le document. Les professionnels, revendeurs, agences et
-          comptes multiples sont interdits. Chaque membre est limité à 20 annonces actives.
-        </P>
-
+        <P>Il faut avoir 18 ans ou plus, une adresse email valide, agir à titre personnel et n&apos;avoir qu&apos;un seul compte. Les comptes professionnels ne sont pas acceptés. Chaque membre peut avoir 20 annonces en ligne.</P>
+        <P>FIGO vérifie l&apos;adresse email, mais pas l&apos;identité ni l&apos;âge des membres.</P>
         <H id="particuliers">3. Ventes entre particuliers</H>
-        <P>
-          Les vendeurs sont des particuliers. Le droit de la consommation, notamment la garantie légale de conformité
-          et le droit de rétractation, ne s&apos;applique donc pas à ces ventes. La garantie des vices cachés du Code
-          civil reste applicable. Pour te protéger, chaque paiement passe par le séquestre décrit à l&apos;article 5.
-        </P>
-
-        <H id="classement">4. Classement des annonces</H>
-        <P>
-          Les annonces sont affichées par ville. Les annonces marquées « À liquider d&apos;urgence » apparaissent en
-          premier, puis les plus récentes. Les missions SOS apparaissent avant les autres missions. Aucun membre ne peut
-          payer pour être mieux placé. Les annonces signalées par au moins trois membres sont masquées en attendant leur
-          examen.
-        </P>
-
-        <H id="sequestre">5. Paiement et séquestre</H>
-        <P>
-          Le paiement s&apos;effectue dans l&apos;application, par carte, Apple Pay ou Google Pay, via Stripe. Les fonds
-          sont conservés par Stripe pour le compte de FIGO jusqu&apos;à la remise. L&apos;acheteur reçoit un code à
-          4 chiffres qu&apos;il communique au vendeur au moment de la remise en main propre, après avoir vérifié
-          l&apos;objet ou constaté la fin de la mission. La saisie de ce code par le vendeur déclenche le versement,
-          diminué de la commission FIGO (8 % du prix, avec un minimum de 0,50 €), sur son compte bancaire. Une vente payante commence à 2 € ; un objet proposé à 0 € est un don, qui se règle sans paiement dans l&apos;application.
-        </P>
-        <P>
-          Le vendeur ne doit remettre l&apos;objet qu&apos;en échange du code. Sans code ni litige ouvert dans les 14
-          jours suivant le paiement, l&apos;acheteur est remboursé intégralement et l&apos;annonce est remise en ligne. Un
-          rappel est envoyé aux deux parties au 7e jour. Après 5 codes erronés, la transaction est bloquée et doit passer
-          par la procédure de litige.
-        </P>
-        <P>Tout paiement en dehors de FIGO se fait à tes risques : le séquestre et la procédure de litige ne s&apos;appliquent plus.</P>
-
-        <H id="litiges">6. Litiges</H>
-        <P>
-          Tant que l&apos;argent est bloqué, l&apos;acheteur comme le vendeur peut utiliser le bouton « Signaler un
-          problème » (absence de l&apos;autre partie, objet non conforme ou endommagé, code non donné, mission non
-          réalisée). Les fonds restent bloqués pendant l&apos;examen. L&apos;équipe FIGO peut demander des
-          éléments (photos, messages) et rend une décision motivée, en principe sous 72 heures : remboursement de
-          l&apos;acheteur, versement au vendeur, ou reprise normale de la transaction si le litige est infondé. Cette
-          décision ne prive aucune des parties de son droit de saisir un médiateur ou les tribunaux.
-        </P>
-
-        <H>7. Colocation</H>
-        <P>
-          L&apos;espace Colocation sert uniquement à signaler une chambre libre ou à chercher un·e colocataire. Aucun
-          paiement n&apos;y transite. Le bail, le dépôt de garantie et les loyers se règlent directement avec le
-          propriétaire ou son mandataire. Sont interdits : la sous-location sans l&apos;accord écrit du bailleur (article
-          8 de la loi du 6 juillet 1989), la demande de « frais de reprise » ou de pas-de-porte, et toute demande
-          d&apos;acompte avant visite.
-        </P>
-
-        <H>8. Missions et coups de main</H>
-        <P>
-          Les missions sont des services ponctuels entre particuliers. Le membre qui réalise une mission agit de façon
-          indépendante, sans lien de subordination avec le demandeur ni avec FIGO. Il lui appartient de respecter
-          ses obligations fiscales et sociales, notamment de déclarer ses revenus et, en cas d&apos;activité régulière,
-          d&apos;adopter un statut adapté (par exemple micro-entrepreneur). Les activités réglementées (transport de
-          personnes, garde d&apos;enfants, soins, etc.) sont interdites.
-        </P>
-
-        <H>9. Contenus et comportements interdits</H>
-        <P>
-          Sont notamment interdits : les objets illégaux, contrefaits, volés, dangereux ou soumis à réglementation
-          (armes, médicaments, alcool, tabac, animaux), les contenus haineux, violents, sexuels ou trompeurs, le
-          harcèlement, la collecte de données d&apos;autres membres, et le contournement du paiement FIGO.
-        </P>
-
-        <H id="moderation">10. Signalement et modération</H>
-        <P>
-          Tout membre peut signaler une annonce, une mission, un message ou un profil depuis le bouton « Signaler ».
-          Chaque signalement est examiné par une personne de l&apos;équipe. Lorsqu&apos;un contenu est retiré ou un compte
-          suspendu, l&apos;auteur en est informé avec les motifs de la décision et peut la contester en écrivant à
-          [EMAIL SUPPORT]. En cas d&apos;abus répétés, FIGO peut suspendre ou fermer un compte. Les contenus
-          manifestement illicites sont signalés aux autorités compétentes.
-        </P>
-
-        <H id="fiscal">11. Obligations fiscales</H>
-        <P>
-          Conformément à l&apos;article 242 bis du Code général des impôts, FIGO t&apos;adresse chaque année, avant
-          le 31 janvier, un récapitulatif des montants perçus via l&apos;application. En application de la directive
-          européenne DAC7, FIGO transmet chaque année à l&apos;administration fiscale l&apos;identité et les revenus
-          des membres ayant réalisé au moins 30 ventes ou plus de 2 000 € de ventes, ainsi que de tous les membres
-          rémunérés pour des missions. Ces membres doivent renseigner leurs informations fiscales dans leur profil. À
-          défaut, après deux relances, FIGO peut suspendre les versements ou le compte.
-        </P>
-        <P>
-          Pour en savoir plus sur tes obligations : impots.gouv.fr (particuliers vendant sur des plateformes) et
-          urssaf.fr.
-        </P>
-
-        <H>12. FIGO+ et Nightlife</H>
-        <P>
-          Les check-ins « J&apos;y vais ce soir » sont anonymes : seuls des totaux sont affichés. L&apos;abonnement
-          FIGO+ est régi par les <a href="/legal/cgv" className="underline">conditions générales de vente</a>. Les
-          réductions sont accordées par les établissements partenaires, sous leur responsabilité. Consomme avec
-          modération.
-        </P>
-
-        <H>13. Responsabilité</H>
-        <P>
-          FIGO met tout en œuvre pour assurer la sécurité de la plateforme mais ne garantit pas la qualité des objets,
-          l&apos;exactitude des annonces ni l&apos;exécution des missions. Rencontre les autres membres dans des lieux
-          publics. FIGO n&apos;est pas responsable des dommages survenus lors des rencontres entre membres, sauf faute
-          de sa part.
-        </P>
-
-        <H>14. Données personnelles</H>
-        <P>
-          Voir la <a href="/legal/confidentialite" className="underline">politique de confidentialité</a>.
-        </P>
-
-        <H>15. Modifications, résiliation, droit applicable</H>
-        <P>
-          Tu peux supprimer ton compte à tout moment depuis ton profil ou en écrivant à [EMAIL SUPPORT], une fois tes
-          transactions en cours terminées. FIGO peut modifier ces CGU ; tu en seras informé·e et devras les accepter
-          à nouveau pour continuer. Les présentes CGU sont soumises au droit français. En cas de différend avec
-          FIGO, tu peux recourir gratuitement au médiateur de la consommation [NOM ET COORDONNÉES DU MÉDIATEUR].
-        </P>
+        <P>Le droit de rétractation et la garantie légale de conformité ne s&apos;appliquent pas entre particuliers. La garantie des vices cachés du Code civil reste applicable.</P>
+        <H id="paiement">4. Paiement et remise</H>
+        <P>Aucun paiement ne passe par FIGO. La remise se fait en main propre ou par La Poste, au choix des membres. La règle entre membres est que l&apos;acheteur paie après avoir reçu et vérifié l&apos;objet. Il est interdit d&apos;exiger un paiement d&apos;avance.</P>
+        <P>FIGO ne garde pas l&apos;argent et ne peut donc pas rembourser. Convenez des frais d&apos;envoi avant l&apos;expédition et gardez la preuve de dépôt.</P>
+        <H id="classement">5. Classement des annonces</H>
+        <P>Les annonces sont affichées de la plus récente à la plus ancienne. Les demandes de coup de main urgentes apparaissent en premier. Personne ne peut payer pour être mieux placé.</P>
+        <H>6. Colocation</H>
+        <P>FIGO met seulement en relation. Le bail et les loyers se règlent avec le propriétaire. Sont interdits : la sous-location sans accord écrit du bailleur, les frais de reprise et toute demande d&apos;argent avant la visite.</P>
+        <H>7. Coups de main</H>
+        <P>Ce sont des services ponctuels entre particuliers, sans lien de subordination. Chacun déclare ses revenus et respecte ses obligations. Les activités réglementées (transport de personnes, garde d&apos;enfants, soins) sont interdites.</P>
+        <H>8. Ce qui est interdit</H>
+        <P>Objets illégaux, volés, contrefaits ou dangereux, armes, médicaments, alcool, tabac, vente d&apos;animaux, contenus haineux, sexuels ou trompeurs, harcèlement, arnaques et collecte des données d&apos;autres membres.</P>
+        <H id="moderation">9. Signalement et modération</H>
+        <P>Le bouton « Signaler » est présent sur chaque annonce, demande et profil. Une annonce ou une demande signalée par trois membres est masquée en attendant son examen. Quand un contenu est retiré ou un compte suspendu, la personne reçoit le motif dans son espace et peut le contester en écrivant à : <E k="email" />.</P>
+        <H>10. Sorties</H>
+        <P>Seul le nombre de personnes annoncées est affiché. Les réductions sont accordées par les bars, sous leur responsabilité. L&apos;abus d&apos;alcool est dangereux pour la santé.</P>
+        <H>11. Responsabilité</H>
+        <P>FIGO agit pour la sécurité du service mais ne garantit ni les objets, ni les annonces, ni le comportement des membres. Rencontrez-vous dans un lieu public.</P>
+        <H>12. Fin du compte et droit applicable</H>
+        <P>Tu peux supprimer ton compte à tout moment dans tes paramètres. Ces conditions suivent le droit français.</P>
       </>
     ),
   },
 
-  litiges: {
-    title: "Remboursements et litiges",
-    updated: "1er octobre 2026",
+  "achat-serein": {
+    title: "Acheter sans risque",
+    updated: UPDATED,
     body: (
       <>
-        <H>Le principe : ton argent est bloqué</H>
-        <P>
-          Quand tu paies une annonce ou une mission, l&apos;argent n&apos;est pas versé tout de suite. Il reste bloqué
-          chez notre prestataire de paiement Stripe jusqu&apos;à ce que tu donnes ton code à 4 chiffres au vendeur ou à
-          la personne qui réalise la mission.
-        </P>
-        <H>Remboursement automatique</H>
-        <P>
-          Sans code saisi ni litige ouvert dans les 14 jours suivant le paiement, tu es remboursé·e intégralement, sur le
-          moyen de paiement utilisé. Un rappel est envoyé aux deux parties au 7e jour. Si deux personnes paient le même
-          objet au même moment, la seconde est remboursée immédiatement.
-        </P>
-        <H>Ouvrir un litige</H>
-        <P>
-          Tant que l&apos;argent est bloqué, l&apos;acheteur comme le vendeur peut utiliser « Signaler un problème » sur
-          la page de la transaction : personne au rendez-vous, objet non conforme ou endommagé, code non donné, mission non
-          réalisée. Le code est suspendu et l&apos;argent reste bloqué pendant l&apos;examen.
-        </P>
-        <H>La décision</H>
-        <P>
-          L&apos;équipe FIGO peut demander des photos ou des échanges de messages, puis rend une décision motivée, en
-          général sous 72 heures : remboursement de l&apos;acheteur, paiement du vendeur, ou reprise normale de la
-          transaction si le litige n&apos;est pas fondé. Les deux parties reçoivent la décision par notification et
-          email.
-        </P>
-        <H>Délais de remboursement</H>
-        <P>
-          Un remboursement apparaît en général sous 5 à 10 jours ouvrés sur ton compte, selon ta banque. La commission
-          FIGO n&apos;est jamais prélevée sur une transaction remboursée.
-        </P>
-        <H>FIGO+</H>
-        <P>
-          L&apos;abonnement se résilie à tout moment depuis Paramètres. Tu disposes de 14 jours de rétractation après la
-          souscription : voir les <a href="/legal/cgv" className="underline">CGV FIGO+</a>.
-        </P>
-        <H>Et après ?</H>
-        <P>
-          Si la décision ne te convient pas, écris à [EMAIL SUPPORT]. Tu peux aussi saisir gratuitement le médiateur de la
-          consommation [NOM ET COORDONNÉES] ou les tribunaux compétents.
-        </P>
-      </>
-    ),
-  },
-
-  cgv: {
-    title: "Conditions générales de vente — FIGO+",
-    updated: "1er octobre 2026",
-    body: (
-      <>
-        <H>1. Objet</H>
-        <P>
-          Les présentes conditions régissent l&apos;abonnement FIGO+ vendu par [RAISON SOCIALE] (voir mentions
-          légales) et la commission prélevée sur les transactions entre membres.
-        </P>
-        <H>2. Contenu de FIGO+</H>
-        <P>
-          FIGO+ donne accès, dans la ville choisie, à l&apos;affluence détaillée des établissements partenaires et
-          aux réductions qu&apos;ils proposent. La liste des partenaires et des offres évolue ; FIGO ne garantit pas
-          un nombre minimal de partenaires ou d&apos;offres.
-        </P>
-        <H>3. Prix et paiement</H>
-        <P>
-          4,99 € TTC par mois, prélevés à la souscription puis chaque mois à date anniversaire, via Stripe. Le prix peut
-          évoluer ; tout changement est annoncé au moins 30 jours à l&apos;avance et tu peux résilier avant son
-          application.
-        </P>
-        <H>4. Droit de rétractation</H>
-        <P>
-          Tu disposes de 14 jours à compter de la souscription pour te rétracter (article L221-18 du Code de la
-          consommation). Si tu demandes l&apos;accès immédiat au service, tu reconnais que la rétractation donnera lieu à
-          un remboursement au prorata de la période non utilisée. Pour te rétracter : [EMAIL SUPPORT] ou le formulaire
-          type disponible sur demande.
-        </P>
-        <H>5. Résiliation</H>
-        <P>
-          Résiliation à tout moment, en quelques clics, depuis ton profil (« Gérer ou résilier »). Elle prend effet à la
-          fin de la période mensuelle en cours ; aucun mois entamé n&apos;est facturé en plus.
-        </P>
-        <H>6. Commission sur les transactions</H>
-        <P>
-          Pour chaque vente ou mission payée via FIGO, une commission de 8 % du montant, avec un minimum de 0,50 €, est
-          déduite du versement au vendeur ou au prestataire. Le montant net est affiché avant la publication. L&apos;acheteur
-          paie le prix affiché, sans frais supplémentaires. Une vente ou une mission payée commence à 2 €.
-        </P>
-        <H>7. Réclamations et médiation</H>
-        <P>
-          Réclamations : [EMAIL SUPPORT]. À défaut de solution amiable, tu peux saisir gratuitement le médiateur de la
-          consommation [NOM, ADRESSE, SITE] ou la plateforme européenne de règlement en ligne des litiges.
-        </P>
+        <H>La règle d&apos;or</H>
+        <P>Tu reçois, tu vérifies, puis tu fais le virement. Jamais l&apos;inverse.</P>
+        <H>En main propre</H>
+        <P>Donnez-vous rendez-vous dans un lieu public, en journée. Teste l&apos;objet avant de payer.</P>
+        <H>Par La Poste</H>
+        <P>Mettez-vous d&apos;accord sur les frais d&apos;envoi avant. Demande un envoi suivi et le numéro de suivi. À la réception, ouvre le colis, compare avec l&apos;annonce, puis règle le vendeur.</P>
+        <H>Si tu vends</H>
+        <P>Pour un objet de valeur, choisis la main propre : tu es payé au moment de la remise. Par La Poste, tu acceptes d&apos;envoyer avant d&apos;être payé. Garde des photos de l&apos;objet et la preuve de dépôt.</P>
+        <H>Les signes d&apos;une arnaque</H>
+        <P>On te demande de payer d&apos;avance, de cliquer sur un lien pour « recevoir ton argent », de donner un code reçu par SMS ou une photo de ta carte. Arrête tout et signale la personne.</P>
+        <H>En cas de problème</H>
+        <P>FIGO ne détient pas l&apos;argent et ne peut pas rembourser. Signale le membre, contacte ta banque sans attendre et dépose plainte si besoin (service en ligne THESEE pour les escroqueries sur internet).</P>
       </>
     ),
   },
 
   confidentialite: {
     title: "Politique de confidentialité",
-    updated: "1er octobre 2026",
+    updated: UPDATED,
     body: (
       <>
-        <H>Responsable du traitement</H>
-        <P>[RAISON SOCIALE], [ADRESSE]. Contact données personnelles : [EMAIL DPO / CONTACT RGPD].</P>
-
-        <H>Données collectées et pourquoi</H>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-ink/15">
-                <th className="py-2 pr-3">Données</th><th className="py-2 pr-3">Finalité</th>
-                <th className="py-2 pr-3">Base légale</th><th className="py-2">Durée</th>
-              </tr>
-            </thead>
-            <tbody className="align-top">
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Email, téléphone, ville</td><td className="py-2 pr-3">Compte, connexion, notifications</td><td className="py-2 pr-3">Contrat</td><td className="py-2">Durée du compte + 1 an</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Résultat de vérification, date de naissance</td><td className="py-2 pr-3">Badge de Confiance, contrôle 18-25 ans, lutte contre la fraude</td><td className="py-2 pr-3">Intérêt légitime</td><td className="py-2">Durée du compte</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Pièce d&apos;identité et selfie</td><td className="py-2 pr-3">Vérification d&apos;identité</td><td className="py-2 pr-3">Intérêt légitime</td><td className="py-2">Conservés par Stripe Identity selon sa politique ; jamais stockés par FIGO</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Annonces, messages, photos</td><td className="py-2 pr-3">Fonctionnement du service, litiges, modération</td><td className="py-2 pr-3">Contrat</td><td className="py-2">Durée du compte ; messages 1 an après la dernière transaction</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Transactions</td><td className="py-2 pr-3">Paiement, comptabilité</td><td className="py-2 pr-3">Obligation légale</td><td className="py-2">10 ans</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Identité fiscale, adresse, numéro fiscal</td><td className="py-2 pr-3">Déclaration DAC7 à l&apos;administration fiscale</td><td className="py-2 pr-3">Obligation légale</td><td className="py-2">10 ans</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Position approximative (≈100 m)</td><td className="py-2 pr-3">Afficher la zone d&apos;une annonce</td><td className="py-2 pr-3">Consentement</td><td className="py-2">Durée de l&apos;annonce</td></tr>
-              <tr className="border-b border-ink/10"><td className="py-2 pr-3">Check-ins Nightlife</td><td className="py-2 pr-3">Statistiques anonymes d&apos;affluence</td><td className="py-2 pr-3">Consentement (action volontaire)</td><td className="py-2">48 heures, puis agrégés</td></tr>
-              <tr><td className="py-2 pr-3">Signalements</td><td className="py-2 pr-3">Modération (DSA)</td><td className="py-2 pr-3">Obligation légale</td><td className="py-2">2 ans</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <H>Destinataires</H>
-        <P>
-          Sous-traitants : Supabase (hébergement des données, [région UE]), Vercel (hébergement de l&apos;application),
-          Stripe (paiements et vérification d&apos;identité), Resend (emails), [Twilio] (SMS). Certains sont établis aux
-          États-Unis ; les transferts sont encadrés par le Data Privacy Framework ou des clauses contractuelles types.
-          Administration fiscale (DAC7). Autorités judiciaires sur réquisition. Aucune donnée n&apos;est vendue ni
-          utilisée pour de la publicité.
-        </P>
-
+        <H>Responsable</H>
+        <P><E k="nom" />, <E k="adresse" />. Contact : <E k="email" />.</P>
+        <H>Ce qui est collecté et pourquoi</H>
+        <ul className="mt-3 divide-y divide-line rounded-2xl bg-white px-4">
+          {DATA.map(([what, why, basis, time]) => (
+            <li key={what} className="py-3"><b>{what}</b><span className="block text-ink-soft">{why}. Base : {basis.toLowerCase()}. Durée : {time.charAt(0).toLowerCase() + time.slice(1)}.</span></li>
+          ))}
+        </ul>
+        <P>Des copies de sauvegarde peuvent garder ces données un peu plus longtemps, avant d&apos;être remplacées.</P>
+        <P>Les photos sont réduites sur ton téléphone avant l&apos;envoi, ce qui retire la position GPS qu&apos;elles peuvent contenir.</P>
+        <H>Qui les reçoit</H>
+        <P>L&apos;hébergeur Hetzner (Union européenne), le service qui envoie les emails de connexion, et Google si tu choisis de te connecter avec ton compte Google. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
+        <H>Ce que voient les autres membres</H>
+        <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email.</P>
         <H>Tes droits</H>
-        <P>
-          Accès, rectification, effacement, limitation, portabilité, opposition, et directives post-mortem. Écris à
-          [EMAIL CONTACT RGPD] ; réponse sous un mois. Tu peux aussi saisir la CNIL (cnil.fr).
-        </P>
-
+        <P>Accès, rectification, effacement, limitation, opposition et portabilité. Dans tes paramètres, tu peux télécharger tes données et supprimer ton compte. Pour le reste, écris à : <E k="email" />. Tu peux aussi saisir la CNIL (cnil.fr).</P>
         <H>Cookies</H>
-        <P>
-          FIGO n&apos;utilise que des cookies strictement nécessaires (session de connexion, ville choisie). La mesure
-          d&apos;audience (Vercel Web Analytics) fonctionne sans cookie et ne produit que des statistiques agrégées et
-          anonymes, sans suivi d&apos;un site à l&apos;autre. Aucun cookie publicitaire : aucun bandeau de consentement
-          n&apos;est donc requis.
-        </P>
+        <P>Un seul usage : garder ta session ouverte, 30 jours au plus sans visite. Aucun cookie publicitaire ni de mesure d&apos;audience, donc aucun bandeau.</P>
       </>
     ),
   },

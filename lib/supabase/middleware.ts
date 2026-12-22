@@ -1,38 +1,47 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseConfigured } from "@/lib/demo-auth";
+import { SUPABASE_ANON_KEY, SUPABASE_URL, cookieOptions, isOutage } from "./config";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
+/** Pages réservées à l'espace client. Tout le reste (accueil, connexion, textes légaux) est public. */
+const PRIVATE = ["/espace", "/marketplace", "/gigs", "/nightlife", "/messages", "/account", "/settings", "/admin"];
+const isPrivate = (p: string) => PRIVATE.some((r) => p === r || p.startsWith(`${r}/`));
+
 /**
- * Rafraîchit la session Supabase à chaque requête.
- * Aucune redirection vers une page de connexion : les pages réservées affichent
- * une invitation, et la connexion s'ouvre par-dessus la page courante.
+ * Une seule règle : connecté → l'espace, déconnecté → l'accueil public. Jamais les deux.
+ * Rafraîchit aussi la session quand le jeton d'une heure arrive à sa fin.
  */
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
-  // Clés absentes ou de démonstration : rien à rafraîchir, la page s'affiche (mode démo).
-  if (!supabaseConfigured()) return response;
+  const { pathname, search } = request.nextUrl;
+  const go = (path: string) => NextResponse.redirect(new URL(path, request.url));
+  const login = () => go(`/auth/login?next=${encodeURIComponent(pathname + search)}`);
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (toSet: CookieToSet[]) => {
-          toSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        },
+  // Sans cookie de session, inutile d'interroger le serveur d'authentification.
+  if (!request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))) {
+    return isPrivate(pathname) ? login() : NextResponse.next({ request });
+  }
+
+  let response = NextResponse.next({ request });
+  const fresh: CookieToSet[] = [];
+  const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookieOptions,
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (toSet: CookieToSet[]) => {
+        toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        fresh.push(...toSet);
+        response = NextResponse.next({ request });
       },
     },
-  );
+  });
 
-  try {
-    await supabase.auth.getUser();
-  } catch (err) {
-    console.error("[proxy] Supabase injoignable, on continue sans rafraîchir la session", err);
-  }
+  const { user, outage } = await supabase.auth.getUser().then(
+    (r) => ({ user: r.data.user, outage: isOutage(r.error) }),
+    () => ({ user: null, outage: true }),
+  );
+  if (!user && !outage && isPrivate(pathname)) response = login();
+  if (user && (pathname === "/" || pathname === "/auth/login")) response = go("/espace");
+  fresh.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
   return response;
 }

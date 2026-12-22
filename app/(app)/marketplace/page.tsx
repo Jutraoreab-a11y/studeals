@@ -1,109 +1,70 @@
 import Link from "next/link";
+import { ListingGrid } from "@/components/ListingCard";
+import { SearchBar } from "@/components/SearchBar";
+import { likeText, norm } from "@/lib/listings";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentCity } from "@/lib/city-server";
-import { LISTING_FILTERS } from "@/lib/format";
-import { Chips } from "@/components/Chips";
-import { ListingCard } from "@/components/ListingCard";
+import { canonicalCity } from "@/lib/villes";
 import type { Listing } from "@/types/database";
 
-type Filter = (typeof LISTING_FILTERS)[number]["key"];
+export const metadata = { title: "Trouvailles | FIGO" };
+const SIZE = 24;
+type Params = { q?: string; ville?: string; cat?: string; page?: string };
+const one = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
-export default async function MarketplacePage({ searchParams }: { searchParams: Promise<{ f?: string; q?: string }> }) {
-  const { f = "all", q } = await searchParams;
-  const filter = (LISTING_FILTERS.some((x) => x.key === f) ? f : "all") as Filter;
-  const city = await getCurrentCity();
+export default async function MarketplacePage({ searchParams }: { searchParams: Promise<Params> }) {
+  const raw = await searchParams;
+  const q = one(raw.q, 60), cat = one(raw.cat, 40), typedCity = one(raw.ville, 80);
+  const page = Math.min(Math.max(Number.parseInt(one(raw.page, 4), 10) || 1, 1), 200);
+  const city = typedCity ? canonicalCity(typedCity) : "";
+
   const supabase = await createClient();
+  let query = supabase.from("listings").select("*").in("status", ["active", "reserved"]);
+  if (city) query = query.eq("city_key", norm(city));
+  if (cat) query = query.eq("category_key", norm(cat));
+  for (const word of likeText(q).split(" ").filter(Boolean).slice(0, 6)) query = query.like("search_text", `%${word}%`);
+  const { data, error } = await query
+    .order("created_at", { ascending: false }).order("id").range((page - 1) * SIZE, page * SIZE);
+  if (error) throw new Error("Recherche impossible");
+  const found = (data ?? []) as Listing[];
+  const more = found.length > SIZE;
 
-  let query = supabase
-    .from("listings")
-    .select("*")
-    .eq("city_id", city.id)
-    .eq("status", "active")
-    .order("is_urgent", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(60);
-
-  if (filter === "room") query = query.eq("category", "room_match");
-  if (filter === "furniture") query = query.eq("category", "goods").eq("subcategory", "furniture_office");
-  if (filter === "items") query = query.eq("category", "goods").eq("subcategory", "items");
-  if (q) query = query.ilike("title", `%${q}%`);
-
-  const { data } = await query;
-  const listings = (data ?? []) as Listing[];
+  const link = (p: number) => {
+    const s = new URLSearchParams();
+    if (q) s.set("q", q);
+    if (city) s.set("ville", city);
+    if (cat) s.set("cat", cat);
+    if (p > 1) s.set("page", String(p));
+    return `/marketplace${s.size ? `?${s}` : ""}`;
+  };
 
   return (
-    <div className="mx-auto max-w-6xl pt-4 md:pt-10">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold md:text-5xl">Trouvailles à {city.name}</h1>
-          <p className="mt-1 hidden text-ink-soft md:block">Meubles, objets et chambres en coloc, entre étudiants vérifiés.</p>
-        </div>
-        <Link
-          href="/marketplace/new"
-          className="hidden shrink-0 rounded-full bg-sticker px-6 py-3.5 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b] transition-transform hover:-translate-y-0.5 md:block"
-        >
-          + Vendre en 30 s
-        </Link>
+    <div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="font-display text-4xl font-extrabold md:text-5xl">{cat || "Trouvailles"}{city && ` à ${city}`}</h1>
+        <Link href="/marketplace/new" className="btn btn-line">Publier une annonce</Link>
       </div>
+      <SearchBar key={`${q}|${city}|${cat}`} q={q} city={city} cat={cat} />
 
-      <div className="md:mt-6 md:flex md:items-center md:gap-4">
-      <form className="mt-4 md:mt-0 md:w-96 md:shrink-0" role="search">
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder="Bureau, micro-ondes, chambre…"
-          aria-label="Rechercher"
-          className="w-full rounded-full bg-white px-5 py-3.5 focus:outline-2 focus:outline-ink"
-        />
-        {filter !== "all" && <input type="hidden" name="f" value={filter} />}
-      </form>
-
-      <div className="mt-4 min-w-0 md:mt-0">
-        <Chips
-          items={LISTING_FILTERS}
-          active={filter}
-          hrefFor={(k) => `/marketplace?f=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`}
-        />
-      </div>
-      </div>
-
-      {filter === "room" && (
-        <p className="mt-4 rounded-2xl bg-white p-4 text-sm">
-          Mise en relation uniquement. Le bail se signe directement avec le propriétaire : aucune sous-location
-          ni reprise de bail payante sur FIGO.
-        </p>
-      )}
-
-      {listings.length === 0 ? (
-        <div className="mx-auto mt-10 max-w-md rounded-3xl bg-white px-6 py-10 text-center md:mt-16">
-          <div aria-hidden className="relative mx-auto h-20 w-44">
-            <span className="absolute left-0 top-3 -rotate-6 rounded-xl bg-sticker px-3 py-1.5 font-display text-xl font-extrabold shadow-[3px_3px_0_#1a1b4b]">15 €</span>
-            <span className="absolute right-0 top-0 rotate-6 rounded-xl bg-paper px-3 py-1.5 font-display text-xl font-extrabold shadow-[3px_3px_0_#1a1b4b]">4 €</span>
+      <div className="mt-9">
+        {found.length ? <ListingGrid listings={found.slice(0, SIZE)} /> : (
+          <div className="card py-12 text-center">
+            <p className="font-display text-2xl font-extrabold">Rien ne correspond pour l&apos;instant.</p>
+            <p className="mt-2 text-ink-soft">Essaie un mot plus court ou une autre ville. Tu peux aussi créer une alerte.</p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              {(q || city || cat) && <Link href="/marketplace" className="btn btn-line">Voir toutes les annonces</Link>}
+              <Link href="/account#alertes" className="btn btn-main">Créer une alerte</Link>
+            </div>
           </div>
-          <p className="font-display text-2xl font-extrabold">Rien ici pour l&apos;instant.</p>
-          <p className="mt-1 text-ink-soft">Sois la première annonce de ta ville dans cette catégorie.</p>
-          <Link href="/marketplace/new" className="mt-6 inline-block rounded-full bg-ink px-6 py-3.5 font-semibold text-white">
-            Publier une annonce
-          </Link>
-        </div>
-      ) : (
-        <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 md:mt-8 md:gap-x-5 md:gap-y-8 lg:grid-cols-4">
-          {listings.map((l) => <ListingCard key={l.id} listing={l} />)}
-        </div>
+        )}
+      </div>
+
+      {(page > 1 || more) && (
+        <nav aria-label="Pages" className="mt-10 flex items-center justify-center gap-4">
+          {page > 1 && <Link href={link(page - 1)} className="btn btn-line">Précédent</Link>}
+          <span className="text-ink-soft">Page {page}</span>
+          {more && <Link href={link(page + 1)} className="btn btn-line">Suivant</Link>}
+        </nav>
       )}
-
-      <p className="mt-8 text-xs text-ink-soft">
-        Classement : annonces « À liquider » d&apos;abord, puis les plus récentes. Aucune mise en avant payante.
-        Toutes les annonces sont publiées par des particuliers vérifiés.{" "}
-        <Link href="/legal/cgu#classement" className="underline">En savoir plus</Link>
-      </p>
-
-      <Link
-        href="/marketplace/new"
-        className="fixed bottom-20 right-4 z-20 rounded-full bg-sticker px-6 py-4 font-display text-lg font-extrabold shadow-[3px_3px_0_#1a1b4b] md:hidden"
-      >
-        + Vendre
-      </Link>
     </div>
   );
 }

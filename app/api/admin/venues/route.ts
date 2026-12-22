@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       if (!app || app.status !== "pending") return jsonError("Candidature déjà traitée.", 409);
       const { data: venue } = await supabaseAdmin
         .from("venues")
-        .insert({ city_id: app.city_id, name: app.venue_name, type: app.venue_type, address: app.address, contact_email: app.email })
+        .insert({ city: app.city, name: app.venue_name, type: app.venue_type, address: app.address, contact_email: app.email })
         .select("id").single();
       if (venue && app.offer) await supabaseAdmin.from("venue_deals").insert({ venue_id: venue.id, label: app.offer });
       await supabaseAdmin.from("venue_applications").update({ status: "approved" }).eq("id", app.id);

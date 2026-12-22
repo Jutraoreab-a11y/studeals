@@ -13,22 +13,6 @@ export function timeAgo(iso: string) {
   return `il y a ${Math.floor(s / 86400)} j`;
 }
 
-export function ageFrom(birth: string | Date) {
-  const b = new Date(birth);
-  const now = new Date();
-  let age = now.getFullYear() - b.getFullYear();
-  const m = now.getMonth() - b.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < b.getDate())) age--;
-  return age;
-}
-
-export const LISTING_FILTERS = [
-  { key: "all", label: "Tout" },
-  { key: "furniture", label: "Meubles & Bureau" },
-  { key: "items", label: "Objets" },
-  { key: "room", label: "Colocation" },
-] as const;
-
 export const GIG_CATEGORIES = [
   { key: "groceries", label: "Courses" },
   { key: "laundry", label: "Laverie" },

@@ -33,7 +33,7 @@ export function AdminAction({ endpoint, options, noteKey = "decision" }: { endpo
         <textarea
           value={note} onChange={(e) => setNote(e.target.value)} rows={2}
           placeholder="Motif de la décision (envoyé aux personnes concernées)"
-          className="w-full rounded-xl border-2 border-ink/15 bg-white px-3 py-2 text-sm focus:border-ink focus:outline-none"
+          className="w-full rounded-xl border-2 border-line bg-paper px-3 py-2 text-sm"
         />
       )}
       <div className="flex flex-wrap gap-2">
@@ -41,7 +41,7 @@ export function AdminAction({ endpoint, options, noteKey = "decision" }: { endpo
           <button
             key={o.label} onClick={() => run(o)} disabled={busy}
             className={`rounded-full px-4 py-2 text-sm font-semibold disabled:opacity-50 ${
-              o.tone === "danger" ? "bg-signal text-white" : o.tone === "primary" ? "bg-ink text-white" : "bg-paper"
+              o.tone === "danger" ? "bg-signal" : o.tone === "primary" ? "bg-ink text-white" : "bg-paper"
             }`}
           >
             {o.label}

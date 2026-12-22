@@ -1,38 +1,50 @@
 "use client";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { demoAuthEnabled, supabaseConfigured } from "@/lib/demo-auth";
 
-/** Client Supabase, ou null si les clés manquent ou si sa création échoue. Ne lève jamais. */
-export function safeSupabase(): SupabaseClient | null {
-  if (!supabaseConfigured()) return null;
-  try {
-    return createClient();
-  } catch {
-    return null;
-  }
+/** Ferme la session puis ouvre l'accueil public (chargement complet : plus rien de l'espace ne reste affiché). */
+export async function logout() {
+  await createClient().auth.signOut().catch(() => undefined);
+  window.location.assign("/");
 }
 
-/** Ouvre une session de démo locale. Renvoie false si le mode démo est désactivé. */
-export async function demoSignIn(input: { name?: string; email?: string; phone?: string } = {}) {
-  if (!demoAuthEnabled()) return false;
+/** Appel d'une route de FIGO. Renvoie les données, ou un message d'erreur lisible. */
+export async function call<T = { id: string }>(url: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<{ data?: T; error?: string }> {
   try {
-    const res = await fetch("/api/auth/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+    const res = await fetch(url, {
+      method,
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
-    return res.ok;
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { window.location.assign("/auth/login"); return { error: "Ta session a expiré." }; }
+    return res.ok ? { data } : { error: data.error ?? "Action impossible pour le moment." };
   } catch {
-    return false;
+    return { error: "Pas de connexion internet. Réessaie." };
   }
 }
 
-/** Ferme la session réelle ET la session de démo, sans jamais échouer. */
-export async function signOutEverywhere() {
-  const supabase = safeSupabase();
-  await Promise.allSettled([
-    supabase ? supabase.auth.signOut() : Promise.resolve(),
-    fetch("/api/auth/demo", { method: "DELETE" }),
-  ]);
+/** Réduit la photo (1600 px, JPG) avant l'envoi : plus rapide, et la position GPS cachée dans la photo disparaît. */
+export async function sendPhoto(file: File, pour: "annonce" | "profil"): Promise<{ url?: string; error?: string }> {
+  let blob: Blob;
+  try {
+    const img = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, (pour === "profil" ? 400 : 1600) / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * k);
+    canvas.height = Math.round(img.height * k);
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    blob = await new Promise<Blob>((ok, ko) => canvas.toBlob((b) => (b ? ok(b) : ko()), "image/jpeg", 0.82));
+  } catch {
+    return { error: `« ${file.name} » n'est pas une photo lisible.` };
+  }
+  try {
+    const res = await fetch(`/api/upload?pour=${pour}`, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
+    const data = await res.json().catch(() => ({}));
+    return res.ok ? { url: data.url } : { error: data.error ?? "Envoi de la photo impossible." };
+  } catch {
+    return { error: "Pas de connexion internet. Réessaie." };
+  }
 }
