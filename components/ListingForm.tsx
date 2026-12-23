@@ -5,6 +5,7 @@ import { CityInput } from "@/components/CityInput";
 import { useToast } from "@/components/Toaster";
 import { call, sendPhoto } from "@/lib/auth-client";
 import { CATEGORIES, DELIVERY, MAX_PHOTOS, ROOM_CATEGORY } from "@/lib/listings";
+import { MAX_PRICE, MAX_SHIPPING, MIN_PRICE } from "@/lib/pricing";
 import type { Listing } from "@/types/database";
 
 const OWN = "__autre__";
@@ -20,6 +21,7 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
   const [price, setPrice] = useState(listing ? String(Number(listing.price)).replace(".", ",") : "");
   const [city, setCity] = useState(listing?.city ?? homeCity);
   const [delivery, setDelivery] = useState<Listing["delivery"]>(listing?.delivery ?? "hand");
+  const [shipping, setShipping] = useState(Number(listing?.shipping_price) ? String(Number(listing!.shipping_price)).replace(".", ",") : "");
   const [description, setDescription] = useState(listing?.description ?? "");
   const [urgent, setUrgent] = useState(listing?.is_urgent ?? false);
   const [sending, setSending] = useState(0);
@@ -28,6 +30,7 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
 
   const category = choice === OWN ? own.trim() : choice;
   const isRoom = category === ROOM_CATEGORY;
+  const byPost = !isRoom && delivery !== "hand";
 
   async function addPhotos(files: File[]) {
     setError(null);
@@ -49,12 +52,15 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
     if (title.trim().length < 3) return setError("Donne un titre à ton annonce (3 caractères minimum).");
     if (category.length < 2) return setError("Choisis une catégorie, ou écris la tienne.");
     if (price.trim() === "" || !Number.isFinite(amount) || amount < 0 || amount > 100000) return setError("Indique un prix. Mets 0 si tu donnes.");
+    if (!isRoom && amount > 0 && (amount < MIN_PRICE || amount > MAX_PRICE)) return setError(`Sur FIGO, le prix va de ${MIN_PRICE} à ${MAX_PRICE} €. Mets 0 si tu donnes.`);
+    const port = byPost ? Number(shipping.replace(",", ".") || 0) : 0;
+    if (!Number.isFinite(port) || port > MAX_SHIPPING) return setError(`Les frais d'envoi vont de 0 à ${MAX_SHIPPING} €.`);
     if (city.trim().length < 2) return setError("Indique la ville où se trouve l'annonce.");
     setBusy(true);
     setError(null);
     const { data, error } = await call(listing ? `/api/listings/${listing.id}` : "/api/listings", listing ? "PATCH" : "POST", {
       title: title.trim(), description: description.trim(), price: amount, category, city: city.trim(),
-      delivery: isRoom ? "hand" : delivery, is_urgent: urgent, images,
+      delivery: isRoom ? "hand" : delivery, shipping_price: port, is_urgent: urgent, images,
     });
     if (error) { setBusy(false); return setError(error); }
     toast(listing ? "Annonce modifiée." : "Ton annonce est en ligne.");
@@ -119,7 +125,12 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
               </label>
             ))}
           </div>
-          <p className="mt-2 text-sm text-ink-soft">Le paiement se fait entre vous, hors de FIGO, une fois l&apos;objet reçu.</p>
+          {byPost && (
+            <label className="mt-4 block font-semibold">Frais d&apos;envoi (€) <span className="font-normal text-ink-soft">(payés par l&apos;acheteur, 0 si tu les offres)</span>
+              <input inputMode="decimal" value={shipping} onChange={(e) => setShipping(e.target.value.replace(/[^\d.,]/g, ""))} maxLength={5} placeholder="0" className="field mt-1.5" />
+            </label>
+          )}
+          <p className="mt-2 text-sm text-ink-soft">L&apos;acheteur paie sur FIGO. L&apos;argent est bloqué, puis versé sur ton compte quand il confirme. Tu reçois tout ton prix : la protection est payée par l&apos;acheteur.</p>
         </fieldset>
       )}
 

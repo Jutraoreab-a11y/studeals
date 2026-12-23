@@ -1,0 +1,238 @@
+import "server-only";
+import type Stripe from "stripe";
+import { euros } from "@/lib/format";
+import { notifyAdmins, notifyOrder } from "@/lib/notify";
+import { CHECK_DAYS, SHIP_DAYS, cents, totals } from "@/lib/pricing";
+import { appUrl, stripe } from "@/lib/stripe";
+import { supabaseAdmin as db } from "@/lib/supabase/admin";
+import type { Order } from "@/types/database";
+
+/** Colonnes réservées au serveur, en plus de celles que voient les membres. */
+export type FullOrder = Order & {
+  stripe_session_id: string | null; stripe_payment_intent_id: string | null; stripe_charge_id: string | null;
+  stripe_transfer_id: string | null; stripe_refund_id: string | null; reminder_sent_at: string | null;
+};
+export const orderHref = (id: string) => `/commandes/${id}`;
+const now = () => new Date().toISOString();
+const DAY = 86_400_000;
+
+export async function loadOrder(id: string) {
+  const { data } = await db.from("transactions").select("*").eq("id", id).in("type", ["listing", "gig"]).maybeSingle();
+  return data as FullOrder | null;
+}
+
+/** Passe la commande d'un état à un autre. Un seul appel peut réussir : pas de double versement ni de double remboursement. */
+async function move(id: string, from: string[], values: Record<string, unknown>) {
+  const { data, error } = await db.from("transactions").update(values).eq("id", id).in("status", from).select("*").maybeSingle();
+  if (error) throw new Error(`commande ${id} : ${error.message}`);
+  return data as FullOrder | null;
+}
+
+const closeDispute = (id: string, status: string) =>
+  db.from("disputes").update({ status, resolved_at: now() }).eq("transaction_id", id).eq("status", "open");
+
+/** Crée la commande et la page de paiement Stripe (carte, Apple Pay, Google Pay). */
+export async function startCheckout(o: {
+  type: "listing" | "gig"; referenceId: string; buyerId: string; buyerEmail: string | null; sellerId: string;
+  title: string; price: number; shipping: number; delivery: "hand" | "post" | "service"; back: string;
+}) {
+  const t = totals(o.price, o.shipping);
+  const { data: tx, error } = await db.from("transactions").insert({
+    type: o.type, reference_id: o.referenceId, buyer_id: o.buyerId, seller_id: o.sellerId, title: o.title,
+    amount: t.price, shipping: t.shipping, platform_fee: t.fee, delivery: o.delivery, status: "pending",
+  }).select("id").single();
+  if (error || !tx) throw new Error("commande non créée");
+
+  const line = (name: string, amount: number) => ({ quantity: 1, price_data: { currency: "eur", unit_amount: cents(amount), product_data: { name } } });
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    locale: "fr",
+    payment_method_types: ["card"],
+    client_reference_id: tx.id,
+    customer_email: o.buyerEmail ?? undefined,
+    line_items: [line(o.title, t.price), ...(t.shipping ? [line("Frais d'envoi", t.shipping)] : []), line("Protection acheteur FIGO", t.fee)],
+    ...(o.delivery === "post" ? { shipping_address_collection: { allowed_countries: ["FR"] as const } } : {}),
+    metadata: { transaction_id: tx.id },
+    payment_intent_data: { transfer_group: tx.id, metadata: { transaction_id: tx.id } },
+    expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
+    success_url: `${appUrl()}${orderHref(tx.id)}`,
+    cancel_url: `${appUrl()}${o.back}`,
+  } as Stripe.Checkout.SessionCreateParams, { idempotencyKey: `checkout-${tx.id}` });
+  const { error: saved } = await db.from("transactions").update({ stripe_session_id: session.id }).eq("id", tx.id);
+  if (saved || !session.url) throw new Error("page de paiement non créée");
+  return session.url;
+}
+
+/** Vérifie auprès de Stripe si la commande est payée. Appelé par le webhook, la page de retour et la tâche planifiée. */
+export async function settle(id: string) {
+  const o = await loadOrder(id);
+  if (!o || !["pending", "failed"].includes(o.status) || !o.stripe_session_id) return;
+  const s = await stripe.checkout.sessions.retrieve(o.stripe_session_id, { expand: ["payment_intent"] });
+  if (s.status === "expired") { await move(id, ["pending"], { status: "failed", closed_at: now() }); return; }
+  if (s.payment_status !== "paid") return;
+
+  const pi = s.payment_intent as Stripe.PaymentIntent;
+  const charge = typeof pi.latest_charge === "string" ? pi.latest_charge : pi.latest_charge?.id ?? null;
+  const due = cents(o.amount) + cents(o.shipping) + cents(o.platform_fee);
+  if (s.amount_total !== due || s.currency !== "eur") throw new Error(`commande ${id} : montant inattendu`);
+  const old = (s as unknown as { shipping_details?: Stripe.Checkout.Session.CollectedInformation.ShippingDetails | null }).shipping_details;
+  const ship = s.collected_information?.shipping_details ?? old ?? null;
+  const address = o.delivery === "post" && ship ? {
+    name: ship.name, line1: ship.address?.line1, line2: ship.address?.line2 ?? null, postal_code: ship.address?.postal_code, city: ship.address?.city,
+  } : null;
+
+  const { data: result, error } = await db.rpc("order_paid", { p_tx: id, p_pi: pi.id, p_charge: charge, p_address: address });
+  // Index unique : quelqu'un d'autre a payé au même instant.
+  if (error && error.code !== "23505") throw new Error(`commande ${id} : ${error.message}`);
+  if (error || result === "conflict") {
+    if (error) await db.from("transactions").update({ stripe_payment_intent_id: pi.id, stripe_charge_id: charge }).eq("id", id);
+    await refund(id, ["pending", "failed"], o.type === "gig" ? "Cette demande n'était plus disponible." : "Quelqu'un a acheté cet objet juste avant toi, ou l'annonce a changé.");
+    return;
+  }
+  if (result !== "held") return;
+  const href = orderHref(id);
+  await Promise.all([
+    notifyOrder(o.seller_id, {
+      kind: "order_paid", href, subject: o.type === "gig" ? "Tu as été choisi sur FIGO" : "Ton objet est vendu sur FIGO",
+      title: o.type === "gig" ? `Tu as été choisi·e pour « ${o.title} ». Le paiement est bloqué chez FIGO.`
+        : `« ${o.title} » est payé. ${o.delivery === "post" ? "Envoie-le" : "Remets-le"} sous ${SHIP_DAYS} jours.`,
+    }),
+    notifyOrder(o.buyer_id, {
+      kind: "order_paid", href, subject: "Ton paiement est protégé",
+      title: `Paiement reçu pour « ${o.title} ». L'argent reste bloqué jusqu'à ce que tu confirmes.`,
+    }),
+  ]);
+}
+
+/** L'acheteur est satisfait (ou le délai est passé) : l'argent est dû au vendeur. */
+export async function release(id: string, from: string[], reason: string) {
+  const o = await move(id, from, { status: "released", released_at: now(), closed_at: now(), close_reason: reason });
+  if (!o) return false;
+  await closeDispute(id, "released");
+  await db.from(o.type === "gig" ? "gigs" : "listings").update({ status: o.type === "gig" ? "completed" : "sold" }).eq("id", o.reference_id);
+  const paid = await payout(o).catch((e) => { console.error("[versement]", id, e.message); return false; });
+  const sum = euros((cents(o.amount) + cents(o.shipping)) / 100);
+  await notifyOrder(o.seller_id, {
+    kind: "payout", href: paid ? orderHref(id) : "/commandes", subject: "Ton argent est disponible",
+    title: paid ? `« ${o.title} » : ${sum} partent vers ton compte bancaire.` : `« ${o.title} » : ${sum} t'attendent. Ajoute ton compte bancaire pour les recevoir.`,
+  });
+  return true;
+}
+
+/** Verse sa part au vendeur. Sans compte bancaire vérifié, l'argent attend et la tâche planifiée réessaie. */
+export async function payout(o: FullOrder) {
+  if (o.status !== "released" || o.stripe_transfer_id) return !!o.stripe_transfer_id;
+  const { data: s } = await db.from("users").select("stripe_account_id, payouts_enabled, is_banned").eq("id", o.seller_id).maybeSingle();
+  if (!s?.stripe_account_id || !s.payouts_enabled || s.is_banned) return false;
+  // Un versement déjà parti mais pas encore noté ici ne doit jamais partir deux fois.
+  const seen = await stripe.transfers.list({ transfer_group: o.id, limit: 1 });
+  const t = seen.data[0] ?? await stripe.transfers.create({
+    amount: cents(o.amount) + cents(o.shipping), currency: "eur", destination: s.stripe_account_id,
+    transfer_group: o.id, source_transaction: o.stripe_charge_id ?? undefined, metadata: { transaction_id: o.id },
+  }, { idempotencyKey: `versement-${o.id}` });
+  await db.from("transactions").update({ stripe_transfer_id: t.id }).eq("id", o.id);
+  return true;
+}
+
+/** Rend tout à l'acheteur, protection comprise, et remet l'annonce en ligne. */
+export async function refund(id: string, from: string[], reason: string) {
+  const o = await move(id, from, { status: "refunded", closed_at: now(), close_reason: reason });
+  if (!o) return false;
+  if (o.held_at) {
+    await closeDispute(id, "refunded");
+    if (o.type === "gig") await db.from("gigs").update({ status: "open", worker_id: null }).eq("id", o.reference_id).eq("status", "in_progress");
+    else await db.from("listings").update({ status: "active" }).eq("id", o.reference_id).eq("status", "reserved");
+  }
+  await sendRefund(o).catch((e) => console.error("[remboursement]", id, e.message));
+  const sum = euros((cents(o.amount) + cents(o.shipping) + cents(o.platform_fee)) / 100);
+  await notifyOrder(o.buyer_id, { kind: "refund", href: orderHref(id), subject: "Tu es remboursé", title: `« ${o.title} » : ${sum} te sont rendus. ${reason}` });
+  if (o.held_at) await notifyOrder(o.seller_id, { kind: "refund", href: orderHref(id), subject: "Vente annulée", title: `« ${o.title} » : l'acheteur est remboursé. ${reason}` });
+  return true;
+}
+
+export async function sendRefund(o: FullOrder) {
+  if (o.stripe_refund_id || !o.stripe_payment_intent_id) return;
+  const seen = await stripe.refunds.list({ payment_intent: o.stripe_payment_intent_id, limit: 1 });
+  const r = seen.data[0] ?? await stripe.refunds.create({ payment_intent: o.stripe_payment_intent_id, metadata: { transaction_id: o.id } }, { idempotencyKey: `remboursement-${o.id}` });
+  await db.from("transactions").update({ stripe_refund_id: r.id }).eq("id", o.id);
+}
+
+/** Le vendeur a envoyé ou remis l'objet, ou terminé le service : le délai de vérification commence. */
+export async function markSent(id: string, tracking: string | null) {
+  const { data } = await db.from("transactions").update({ shipped_at: now(), tracking, reminder_sent_at: null })
+    .eq("id", id).eq("status", "held").is("shipped_at", null).select("*").maybeSingle();
+  const o = data as FullOrder | null;
+  if (!o) return false;
+  const days = CHECK_DAYS[o.delivery];
+  const what = o.delivery === "post" ? `est envoyé${tracking ? ` (suivi ${tracking})` : ""}` : o.delivery === "hand" ? "t'a été remis" : "est terminé";
+  await notifyOrder(o.buyer_id, {
+    kind: "order_sent", href: orderHref(id), subject: o.delivery === "post" ? "Ton colis est en route" : "Tout est bon ?",
+    title: `« ${o.title} » ${what}. Confirme, ou signale un problème sous ${days} jours. Sans réponse, la personne est payée.`,
+  });
+  return true;
+}
+
+export async function openDispute(o: FullOrder, by: string, reason: string, details: string) {
+  if (!(await move(o.id, ["held"], { status: "disputed" }))) return false;
+  await db.from("disputes").upsert({ transaction_id: o.id, opened_by: by, reason, details: details || null, status: "open" }, { onConflict: "transaction_id" });
+  await Promise.all([
+    notifyOrder(o.seller_id, { kind: "dispute", href: orderHref(o.id), subject: "Un problème est signalé", title: `L'acheteur signale un problème sur « ${o.title} ». L'argent reste bloqué le temps de l'examen.` }),
+    notifyAdmins({ kind: "dispute", href: "/admin?tab=litiges", title: `Litige à examiner : « ${o.title} »` }),
+  ]);
+  return true;
+}
+
+/** Compte bancaire du vendeur chez Stripe : à jour, puis versement de ce qui l'attend. */
+export async function refreshSeller(userId: string, accountId: string) {
+  const a = await stripe.accounts.retrieve(accountId);
+  const ready = a.capabilities?.transfers === "active" && !!a.payouts_enabled;
+  await db.from("users").update({ payouts_enabled: ready }).eq("id", userId);
+  if (ready) {
+    const { data } = await db.from("transactions").select("*").eq("seller_id", userId).eq("status", "released").is("stripe_transfer_id", null).limit(50);
+    for (const o of (data ?? []) as FullOrder[]) await payout(o).catch((e) => console.error("[versement]", o.id, e.message));
+  }
+  return { ready, started: !!a.details_submitted };
+}
+
+/** Tâche planifiée : paiements oubliés, rappels, délais dépassés, versements et remboursements à relancer, adresses à effacer. */
+export async function runOrders() {
+  const ago = (days: number) => new Date(Date.now() - days * DAY).toISOString();
+  const done: Record<string, number> = { verifies: 0, rembourses: 0, payes: 0, rappels: 0, relances: 0, erreurs: 0 };
+  const each = async (rows: unknown[] | null, key: string, fn: (o: FullOrder) => Promise<unknown>) => {
+    for (const o of (rows ?? []) as FullOrder[]) {
+      try { if (await fn(o) !== false) done[key]++; } catch (e) { done.erreurs++; console.error("[commandes]", o.id, (e as Error).message); }
+    }
+  };
+  const all = () => db.from("transactions").select("*").in("type", ["listing", "gig"]).order("created_at").limit(200);
+
+  await each((await all().eq("status", "pending").lt("created_at", ago(35 / 1440))).data, "verifies", (o) =>
+    o.stripe_session_id ? settle(o.id) : move(o.id, ["pending"], { status: "failed", closed_at: now() }));
+  await each((await all().eq("status", "held").is("shipped_at", null).lt("held_at", ago(SHIP_DAYS))).data, "rembourses", (o) =>
+    refund(o.id, ["held"], `Rien n'a été envoyé ni remis en ${SHIP_DAYS} jours.`));
+  for (const [mode, days] of Object.entries(CHECK_DAYS)) {
+    await each((await all().eq("status", "held").eq("delivery", mode).lt("shipped_at", ago(days))).data, "payes", (o) =>
+      release(o.id, ["held"], `Aucun problème signalé en ${days} jours.`));
+  }
+  await each((await all().eq("status", "held").is("shipped_at", null).is("reminder_sent_at", null).lt("held_at", ago(SHIP_DAYS - 3))).data, "rappels", async (o) => {
+    await db.from("transactions").update({ reminder_sent_at: now() }).eq("id", o.id);
+    await notifyOrder(o.seller_id, { kind: "reminder", href: orderHref(o.id), subject: "Plus que 3 jours", title: `« ${o.title} » : il te reste 3 jours, sinon l'acheteur est remboursé.` });
+  });
+  await each((await all().eq("status", "held").eq("delivery", "post").is("reminder_sent_at", null).lt("shipped_at", ago(CHECK_DAYS.post - 3))).data, "rappels", async (o) => {
+    await db.from("transactions").update({ reminder_sent_at: now() }).eq("id", o.id);
+    await notifyOrder(o.buyer_id, { kind: "reminder", href: orderHref(o.id), subject: "As-tu reçu ton colis ?", title: `« ${o.title} » : confirme ou signale un problème sous 3 jours. Après, le vendeur est payé.` });
+  });
+  await each((await all().eq("status", "released").is("stripe_transfer_id", null)).data, "relances", payout);
+  await each((await all().eq("status", "refunded").is("stripe_refund_id", null).not("stripe_payment_intent_id", "is", null)).data, "relances", sendRefund);
+  await db.from("transactions").update({ ship_address: null }).lt("closed_at", ago(180)).not("ship_address", "is", null);
+  return done;
+}
+
+/** Contestation ouverte à la banque : l'argent est gelé et l'équipe prévenue. */
+export async function bankDispute(paymentIntent: string) {
+  const { data } = await db.from("transactions").select("*").eq("stripe_payment_intent_id", paymentIntent).maybeSingle();
+  const o = data as FullOrder | null;
+  if (!o) return;
+  await openDispute(o, o.buyer_id, "other", "Contestation ouverte auprès de la banque. Réponds dans Stripe et ne rembourse pas ici en plus.");
+  if (o.status !== "held") await notifyAdmins({ kind: "dispute", title: `Contestation bancaire sur « ${o.title} », commande déjà close. À traiter dans Stripe.` });
+}
+

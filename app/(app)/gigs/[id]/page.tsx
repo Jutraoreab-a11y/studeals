@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { PayButton } from "@/components/orders/PayButton";
 import { ReportButton } from "@/components/ReportButton";
 import { euros, gigCategoryLabel, timeAgo } from "@/lib/format";
 import { isId } from "@/lib/listings";
+import { paymentsOpen } from "@/lib/stripe";
 import { createClient, requireProfile } from "@/lib/supabase/server";
 import type { Gig } from "@/types/database";
 import { ApplyButton } from "./ApplyButton";
@@ -28,6 +30,9 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
   const person = (pid: string) => (people as Person[] | null)?.find((p) => p.id === pid);
   const nameOf = (pid: string) => person(pid)?.display_name || "Membre FIGO";
 
+  const { data: order } = ["in_progress", "completed"].includes(gig.status) && (mine || gig.worker_id === me.id)
+    ? await supabase.from("transactions").select("id").eq("reference_id", gig.id).in("status", ["held", "disputed", "released"]).maybeSingle() : { data: null };
+
   return (
     <article className="mx-auto max-w-2xl space-y-6">
       <div>
@@ -36,7 +41,7 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
         <p className="mt-4 inline-block rounded-xl bg-sticker px-4 py-1.5 font-display text-3xl font-extrabold">{euros(gig.reward_amount)}</p>
       </div>
       {gig.description && <p className="whitespace-pre-line break-words">{gig.description}</p>}
-      <p className="rounded-2xl border-2 border-line p-4 text-sm">Le règlement se fait entre vous, hors de FIGO, une fois le service rendu.</p>
+      <p className="rounded-2xl border-2 border-line p-4 text-sm">Le paiement se fait sur FIGO : l&apos;argent est bloqué, puis versé une fois le service rendu.</p>
 
       {mine ? (
         gig.status === "completed" ? <p className="card font-semibold">Demande terminée.</p>
@@ -44,9 +49,7 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
         : gig.status === "in_progress" ? (
           <div className="card space-y-3">
             <p>Tu as choisi <b>{nameOf(gig.worker_id!)}</b>.</p>
-            <Link href={`/messages/${gig.worker_id}?gig=${gig.id}`} className="btn btn-line w-full">Lui écrire</Link>
-            <GigAction gigId={gig.id} body={{ action: "complete" }} label="C'est fait" done="Demande terminée." main />
-            <GigAction gigId={gig.id} body={{ action: "cancel" }} label="Annuler la demande" confirm="Oui, annuler" done="Demande annulée." />
+            {order && <Link href={`/commandes/${order.id}`} className="btn btn-main w-full">Voir la commande</Link>}
           </div>
         ) : (
           <section className="space-y-4">
@@ -56,10 +59,8 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
               <div key={a.worker_id} className="card space-y-3">
                 <p className="flex items-center gap-3 font-semibold"><Avatar name={nameOf(a.worker_id)} url={person(a.worker_id)?.avatar_url ?? null} />{nameOf(a.worker_id)}</p>
                 {a.note && <p className="break-words">{a.note}</p>}
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <Link href={`/messages/${a.worker_id}?gig=${gig.id}`} className="btn btn-line">Écrire</Link>
-                  <GigAction gigId={gig.id} body={{ action: "choose", workerId: a.worker_id }} label="Choisir" done="C'est noté, la personne est prévenue." main />
-                </div>
+                <Link href={`/messages/${a.worker_id}?gig=${gig.id}`} className="btn btn-line w-full">Écrire</Link>
+                <PayButton target={{ gigId: gig.id, workerId: a.worker_id }} price={Number(gig.reward_amount)} open={paymentsOpen()} label="Choisir" />
               </div>
             ))}
             <GigAction gigId={gig.id} body={{ action: "cancel" }} label="Annuler ma demande" confirm="Oui, annuler" done="Demande annulée." />
@@ -70,6 +71,7 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
           <p className="flex items-center gap-3"><Avatar name={nameOf(gig.requester_id)} url={person(gig.requester_id)?.avatar_url ?? null} />Demandé par <b>{nameOf(gig.requester_id)}</b></p>
           {gig.status === "open" ? <ApplyButton gigId={gig.id} userId={me.id} applied={!!apps?.some((a) => a.worker_id === me.id)} />
             : <p className="card font-semibold">{gig.status === "cancelled" ? "Cette demande a été annulée." : gig.worker_id === me.id ? "Tu as été choisi pour cette demande." : "Cette demande a déjà trouvé quelqu'un."}</p>}
+          {order && <Link href={`/commandes/${order.id}`} className="btn btn-main w-full">Voir la commande</Link>}
           <Link href={`/messages/${gig.requester_id}?gig=${gig.id}`} className="btn btn-line w-full">Écrire à cette personne</Link>
           <ReportButton targetType="gig" targetId={gig.id} label="Signaler la demande" />
         </>

@@ -9,6 +9,8 @@ export interface UserProfile {
   deleted_at: string | null;
   city: string | null;
   avatar_url: string | null;
+  stripe_account_id: string | null;
+  payouts_enabled: boolean;
   is_admin: boolean;
   is_banned: boolean;
   created_at: string;
@@ -24,6 +26,7 @@ export interface Listing {
   category: "goods" | "room_match";
   subcategory: string;
   delivery: "hand" | "post" | "both";
+  shipping_price: number;
   is_urgent: boolean;
   images: string[];
   status: ListingStatus;
@@ -42,4 +45,28 @@ export interface Gig {
   is_sos: boolean;
   status: GigStatus;
   created_at: string;
+}
+
+export type OrderStatus = "pending" | "held" | "disputed" | "released" | "refunded" | "failed";
+
+export interface Order {
+  id: string;
+  type: "listing" | "gig";
+  reference_id: string;
+  buyer_id: string;
+  seller_id: string;
+  title: string;
+  amount: number;
+  shipping: number;
+  platform_fee: number;
+  delivery: "hand" | "post" | "service";
+  status: OrderStatus;
+  ship_address: { name: string; line1: string; line2: string | null; postal_code: string; city: string } | null;
+  tracking: string | null;
+  created_at: string;
+  held_at: string | null;
+  shipped_at: string | null;
+  released_at: string | null;
+  closed_at: string | null;
+  close_reason: string | null;
 }

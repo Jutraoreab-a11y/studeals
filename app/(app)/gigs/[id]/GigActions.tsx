@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useToast } from "@/components/Toaster";
 import { call } from "@/lib/auth-client";
 
-/** Un bouton d'action sur sa propre demande : choisir, terminer ou annuler. */
+/** Un bouton d'action sur sa propre demande : annuler. */
 export function GigAction({ gigId, body, label, done, main, confirm }: {
-  gigId: string; body: { action: "choose"; workerId: string } | { action: "complete" | "cancel" };
+  gigId: string; body: { action: "cancel" };
   label: string; done: string; main?: boolean; confirm?: string;
 }) {
   const router = useRouter();

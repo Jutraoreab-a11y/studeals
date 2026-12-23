@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const LINKS = [
-  ["/legal/cgu", "Conditions d'utilisation"], ["/legal/confidentialite", "Confidentialité"],
+  ["/legal/cgu", "Conditions"], ["/legal/confidentialite", "Confidentialité"],
   ["/legal/achat-serein", "Acheter sans risque"], ["/legal/mentions", "Mentions légales"], ["/partenaires", "Bars partenaires"],
 ];
 

@@ -38,7 +38,7 @@ export default async function ThreadPage({ params, searchParams }: { params: Pro
         <ReportButton targetType="user" targetId={userId} />
       </div>
       {about && <p className="mt-3 truncate text-ink-soft">À propos de <Link href={listing ? `/marketplace/${about.id}` : `/gigs/${about.id}`} className="underline">{about.title}</Link></p>}
-      <p className="mt-3 rounded-2xl border-2 border-line p-3 text-sm">Ne paie jamais d&apos;avance : le virement se fait après réception. N&apos;envoie ni code reçu par SMS, ni photo de ta carte.</p>
+      <p className="mt-3 rounded-2xl border-2 border-line p-3 text-sm">Paie toujours sur FIGO, jamais par virement ou en dehors du site. N&apos;envoie ni code reçu par SMS, ni photo de ta carte.</p>
       <Thread me={me.id} other={userId} initial={((msgs ?? []) as Message[]).reverse()} listingId={listing} gigId={gig} canWrite={!!other && !me.is_banned} />
     </div>
   );

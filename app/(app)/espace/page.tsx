@@ -16,10 +16,11 @@ export default async function SpacePage() {
   let recent = supabase.from("listings").select("*").in("status", ["active", "reserved"]).neq("seller_id", me.id)
     .order("created_at", { ascending: false }).limit(8);
   if (me.city) recent = recent.eq("city_key", norm(me.city));
-  const [{ data: listings }, { data: notifs }, { count: mine }] = await Promise.all([
+  const [{ data: listings }, { data: notifs }, { count: mine }, { count: orders }] = await Promise.all([
     recent,
     supabase.from("notifications").select("id, title, href, created_at").order("created_at", { ascending: false }).limit(5),
     supabase.from("listings").select("id", { count: "exact", head: true }).eq("seller_id", me.id).in("status", ["active", "reserved"]),
+    supabase.from("transactions").select("id", { count: "exact", head: true }).in("status", ["held", "disputed"]),
   ]);
 
   return (
@@ -30,7 +31,7 @@ export default async function SpacePage() {
         <SearchBar city={me.city ?? ""} />
       </section>
 
-      <section aria-label="Publier" className="grid gap-4 md:grid-cols-[1.6fr_1fr]">
+      <section aria-label="Publier" className="grid gap-4 md:grid-cols-[1.4fr_1fr_1fr]">
         <Link href="/marketplace/new" className="rounded-3xl bg-sticker p-6 transition-transform hover:-translate-y-0.5 md:p-8">
           <span className="font-display block text-3xl font-extrabold">Publier une annonce</span>
           <span className="mt-1 block">Une photo, un prix, ta ville. C&apos;est en ligne tout de suite.</span>
@@ -38,6 +39,10 @@ export default async function SpacePage() {
         <Link href="/account" className="rounded-3xl bg-white p-6 transition-transform hover:-translate-y-0.5 md:p-8">
           <span className="font-display block text-3xl font-extrabold">Mes annonces</span>
           <span className="mt-1 block text-ink-soft">{mine ? `${mine} en ligne en ce moment` : "Aucune en ligne pour l'instant"}</span>
+        </Link>
+        <Link href="/commandes" className="rounded-3xl bg-white p-6 transition-transform hover:-translate-y-0.5 md:p-8">
+          <span className="font-display block text-3xl font-extrabold">Achats et ventes</span>
+          <span className="mt-1 block text-ink-soft">{orders ? `${orders} en cours` : "Suis tes commandes et ton argent"}</span>
         </Link>
       </section>
 

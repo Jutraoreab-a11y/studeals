@@ -24,7 +24,7 @@ export function GigForm({ city: home }: { city: string }) {
     const amount = Number(reward.replace(",", "."));
     if (title.trim().length < 3) return setError("Dis en quelques mots ce dont tu as besoin.");
     if (city.trim().length < 2) return setError("Indique la ville.");
-    if (!(amount > 0 && amount <= 5000)) return setError("Indique ce que tu proposes en échange, en euros.");
+    if (!(amount >= 2 && amount <= 2000)) return setError("Indique ce que tu proposes, entre 2 et 2 000 €.");
     setBusy(true);
     setError(null);
     const { data, error } = await call("/api/gigs", "POST", { title: title.trim(), description: description.trim(), category, city: city.trim(), reward: amount, is_sos: sos });

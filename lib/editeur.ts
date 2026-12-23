@@ -1,11 +1,19 @@
 /**
  * Identité légale de l'éditeur, affichée dans les mentions légales, les conditions et la confidentialité.
- * À REMPLIR avant d'ouvrir FIGO au public (obligation légale) : remplacer chaque null par le texte exact.
+ * Tant qu'une ligne obligatoire vaut null, les paiements restent fermés (voir lib/stripe.ts).
  */
-export const EDITEUR: Record<"nom" | "siren" | "adresse" | "directeur" | "email", string | null> = {
-  nom: null, // raison sociale et forme : « Exemple SASU au capital de 100 € »
-  siren: null, // « RCS Lille 123 456 789 »
-  adresse: null,
+type Cle = "nom" | "marque" | "siren" | "siret" | "activite" | "adresse" | "directeur" | "email" | "telephone" | "tva" | "mediateur";
+export const EDITEUR: Record<Cle, string | null> = {
+  marque: "Maison Entrepreneuriale",
+  siren: "106 031 305",
+  siret: "106 031 305 00019",
+  activite: "7022Z (NAF 2025 : 70.20Y), conseil pour les affaires et autre conseil de gestion",
+  nom: null, // entreprise individuelle : « Prénom NOM, entrepreneur individuel (EI) »
+  adresse: null, // siège déclaré, ou adresse de domiciliation
   directeur: null, // directeur de la publication : prénom et nom
   email: null, // adresse de contact et d'assistance
+  telephone: null,
+  tva: null, // « TVA non applicable, article 293 B du CGI » ou numéro de TVA
+  mediateur: null, // médiateur de la consommation : nom, adresse et site
 };
+export const editeurComplet = Object.values(EDITEUR).every(Boolean);

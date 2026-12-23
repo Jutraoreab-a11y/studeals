@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { EDITEUR } from "@/lib/editeur";
+import { CHECK_DAYS, FEE_TEXT, MAX_PRICE, MIN_PRICE, SHIP_DAYS, totals } from "@/lib/pricing";
+import { euros } from "@/lib/format";
 
 /*
  * Textes calés sur le fonctionnement réel de FIGO. Ils ne remplacent pas la relecture d'un avocat.
@@ -11,7 +13,8 @@ const H = ({ id, children }: { id?: string; children: ReactNode }) => (
 );
 const P = ({ children }: { children: ReactNode }) => <p className="mt-3">{children}</p>;
 const E = ({ k }: { k: keyof typeof EDITEUR }) => <>{EDITEUR[k] ?? <mark className="rounded bg-sticker px-1">à compléter avant l&apos;ouverture</mark>}</>;
-const UPDATED = "22 décembre 2026";
+const UPDATED = "24 décembre 2026";
+const EX = totals(20);
 
 const DATA: [string, string, string, string][] = [
   ["Email, prénom, ville, photo de profil", "Compte et connexion", "Contrat", "Durée du compte"],
@@ -19,6 +22,10 @@ const DATA: [string, string, string, string][] = [
   ["Annonces, photos, demandes, alertes", "Fonctionnement du service", "Contrat", "Jusqu'à leur suppression ou celle du compte"],
   ["Messages", "Échanges entre membres, modération", "Contrat", "Conservés pour l'autre personne, sans ton nom après suppression du compte"],
   ["« J'y vais ce soir »", "Total affiché par bar, jamais ton nom", "Action volontaire", "Deux jours environ"],
+  ["Commandes : objet, prix, dates, numéro de suivi", "Paiement, versement, remboursement et litiges", "Contrat", "Dix ans, durée légale des pièces comptables"],
+  ["Nom et adresse de livraison", "Envoi par La Poste ; visibles par le vendeur pendant la commande", "Contrat", "Six mois après la fin de la commande"],
+  ["Identité et compte bancaire du vendeur", "Versement ; saisis et gardés par Stripe, FIGO n'y a pas accès", "Obligation légale", "Selon la politique de Stripe"],
+  ["Informations fiscales des vendeurs réguliers", "Déclaration aux impôts (directive DAC7)", "Obligation légale", "Dix ans"],
   ["Signalements", "Modération", "Obligation légale", "Le temps du traitement et des recours"],
   ["Adresse IP", "Sécurité, limite du nombre de tentatives", "Intérêt légitime", "Quelques minutes à quelques jours"],
 ];
@@ -30,50 +37,75 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
     body: (
       <>
         <H>Éditeur</H>
-        <P>FIGO est édité par : <E k="nom" />.</P>
-        <P>Immatriculation : <E k="siren" />.</P>
+        <P>FIGO est un service de <E k="marque" />, entreprise individuelle.</P>
+        <P>Entrepreneur : <E k="nom" />.</P>
+        <P>SIREN : <E k="siren" />. SIRET du siège : <E k="siret" />.</P>
+        <P>Code APE : <E k="activite" />.</P>
         <P>Siège : <E k="adresse" />.</P>
+        <P>TVA : <E k="tva" />.</P>
         <P>Directeur de la publication : <E k="directeur" />.</P>
-        <P>Contact, y compris pour les autorités et les utilisateurs au titre du règlement européen sur les services numériques : <E k="email" />.</P>
+        <P>Email : <E k="email" />. Téléphone : <E k="telephone" />. L&apos;email sert aussi de point de contact pour les autorités et les utilisateurs au titre du règlement européen sur les services numériques.</P>
         <H>Hébergement</H>
         <P>Site et base de données : Hetzner Online GmbH, Industriestraße 25, 91710 Gunzenhausen, Allemagne. Serveurs situés dans l&apos;Union européenne.</P>
         <H>Paiements</H>
-        <P>FIGO n&apos;encaisse aucun paiement et ne prend aucune commission. Les membres se règlent entre eux.</P>
+        <P>Les paiements, la garde de l&apos;argent et les versements sont assurés par Stripe Payments Europe, Limited (Irlande) et les sociétés agréées de son groupe. FIGO ne voit jamais les numéros de carte.</P>
+        <H>Médiation de la consommation</H>
+        <P>Si une réclamation sur le service de FIGO n&apos;est pas réglée par email, tu peux saisir gratuitement le médiateur : <E k="mediateur" />.</P>
+        <H>Propriété</H>
+        <P>Le nom, le logo, les textes et le code de FIGO ne peuvent pas être repris sans accord. Chaque membre reste propriétaire de ses photos et de ses textes, et autorise FIGO à les afficher tant que l&apos;annonce est en ligne.</P>
       </>
     ),
   },
 
   cgu: {
-    title: "Conditions d'utilisation",
+    title: "Conditions d'utilisation et de vente",
     updated: UPDATED,
     body: (
       <>
         <H>1. Ce qu&apos;est FIGO</H>
-        <P>FIGO publie des petites annonces entre particuliers : objets, colocations, petits services et sorties. FIGO n&apos;est ni vendeur, ni acheteur, ni bailleur, ni transporteur. Les accords se font directement entre membres.</P>
+        <P>FIGO publie des petites annonces entre particuliers : objets, colocations, petits services et sorties. FIGO n&apos;est ni vendeur, ni acheteur, ni bailleur, ni transporteur. La vente se conclut entre l&apos;acheteur et le vendeur. FIGO fournit la mise en relation, le paiement sécurisé et la protection acheteur.</P>
         <H>2. Qui peut s&apos;inscrire</H>
         <P>Il faut avoir 18 ans ou plus, une adresse email valide, agir à titre personnel et n&apos;avoir qu&apos;un seul compte. Les comptes professionnels ne sont pas acceptés. Chaque membre peut avoir 20 annonces en ligne.</P>
-        <P>FIGO vérifie l&apos;adresse email, mais pas l&apos;identité ni l&apos;âge des membres.</P>
+        <P>FIGO vérifie l&apos;adresse email. L&apos;identité des vendeurs est contrôlée par Stripe avant leur premier versement.</P>
         <H id="particuliers">3. Ventes entre particuliers</H>
         <P>Le droit de rétractation et la garantie légale de conformité ne s&apos;appliquent pas entre particuliers. La garantie des vices cachés du Code civil reste applicable.</P>
-        <H id="paiement">4. Paiement et remise</H>
-        <P>Aucun paiement ne passe par FIGO. La remise se fait en main propre ou par La Poste, au choix des membres. La règle entre membres est que l&apos;acheteur paie après avoir reçu et vérifié l&apos;objet. Il est interdit d&apos;exiger un paiement d&apos;avance.</P>
-        <P>FIGO ne garde pas l&apos;argent et ne peut donc pas rembourser. Convenez des frais d&apos;envoi avant l&apos;expédition et gardez la preuve de dépôt.</P>
-        <H id="classement">5. Classement des annonces</H>
+        <H id="paiement">4. Prix, paiement et protection acheteur</H>
+        <P>Le vendeur fixe son prix, de {MIN_PRICE} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer.</P>
+        <P>Le vendeur reçoit tout son prix et les frais d&apos;envoi. FIGO ne lui prend rien.</P>
+        <P>Le paiement se fait par carte sur la page sécurisée de Stripe. Le vendeur donne mandat à FIGO d&apos;encaisser le prix pour son compte. L&apos;argent est bloqué jusqu&apos;à la fin de la commande. Payer ou demander à payer un objet en vente hors de FIGO est interdit et fait perdre toute protection.</P>
+        <H id="livraison">5. Remise, vérification et versement</H>
+        <P>Le vendeur a {SHIP_DAYS} jours pour envoyer ou remettre l&apos;objet, ou pour rendre le service. Passé ce délai, l&apos;acheteur est remboursé en totalité et l&apos;annonce revient en ligne.</P>
+        <P>Par La Poste, le vendeur choisit un envoi avec suivi et indique le numéro. Il répond de l&apos;objet jusqu&apos;à sa réception. En main propre, l&apos;acheteur vérifie l&apos;objet sur place et confirme avant de repartir.</P>
+        <P>L&apos;acheteur confirme que tout va bien, ou signale un problème. Sans réponse, la commande se termine et le vendeur est payé : {CHECK_DAYS.hand} jours après la remise déclarée ou la fin du service, {CHECK_DAYS.post} jours après l&apos;envoi.</P>
+        <P>Pour être payé, le vendeur ouvre un compte chez Stripe et accepte son <a href="https://stripe.com/fr/legal/connect-account" className="underline" target="_blank" rel="noopener noreferrer">contrat de compte connecté</a>. Tant que ce n&apos;est pas fait, son argent l&apos;attend et FIGO le lui rappelle.</P>
+        <H id="litige">6. Problème, annulation et remboursement</H>
+        <P>L&apos;acheteur peut signaler un objet non reçu, abîmé ou différent de l&apos;annonce, ou un service non rendu, tant que la commande n&apos;est pas terminée. L&apos;argent reste alors bloqué. Acheteur et vendeur cherchent d&apos;abord une solution par message. À défaut, FIGO examine les échanges, les photos et le suivi, puis décide de rembourser l&apos;acheteur ou de payer le vendeur, avec un motif écrit. Un retour de l&apos;objet peut être demandé avant le remboursement.</P>
+        <P>Le vendeur peut annuler et rembourser à tout moment avant la fin de la commande. Tout remboursement comprend le prix, l&apos;envoi et la protection. Il revient sur la carte utilisée, en général sous 5 à 10 jours.</P>
+        <P>La décision de FIGO n&apos;empêche personne de saisir un juge ou de contester un paiement auprès de sa banque.</P>
+        <H id="retractation">7. Droit de rétractation sur le service de FIGO</H>
+        <P>L&apos;achat à un particulier n&apos;ouvre pas de droit de rétractation. Le service de protection, lui, est vendu par FIGO : tu peux y renoncer pendant 14 jours, par email à <E k="email" />. En payant, tu demandes qu&apos;il commence tout de suite, et ce droit prend fin quand la commande est terminée, car le service est alors entièrement rendu.</P>
+        <H id="impots">8. Impôts des vendeurs</H>
+        <P>Revendre ses affaires d&apos;occasion n&apos;est en général pas imposable. Les sommes reçues pour un coup de main sont des revenus à déclarer. Chaque année, FIGO transmet à l&apos;administration fiscale les ventes des membres qui atteignent 30 ventes ou dépassent 2 000 € dans l&apos;année, et les coups de main payés dès le premier euro, et leur en remet le récapitulatif. Au-delà de ces seuils, le membre doit fournir ses informations fiscales pour continuer à publier. Détails : <a href="https://www.impots.gouv.fr" className="underline" target="_blank" rel="noopener noreferrer">impots.gouv.fr</a> et <a href="https://www.urssaf.fr" className="underline" target="_blank" rel="noopener noreferrer">urssaf.fr</a>.</P>
+        <H id="classement">9. Classement des annonces</H>
         <P>Les annonces sont affichées de la plus récente à la plus ancienne. Les demandes de coup de main urgentes apparaissent en premier. Personne ne peut payer pour être mieux placé.</P>
-        <H>6. Colocation</H>
-        <P>FIGO met seulement en relation. Le bail et les loyers se règlent avec le propriétaire. Sont interdits : la sous-location sans accord écrit du bailleur, les frais de reprise et toute demande d&apos;argent avant la visite.</P>
-        <H>7. Coups de main</H>
+        <H>10. Colocation</H>
+        <P>FIGO met seulement en relation. Le bail et les loyers se règlent avec le propriétaire, jamais sur FIGO. Sont interdits : la sous-location sans accord écrit du bailleur, les frais de reprise et toute demande d&apos;argent avant la visite.</P>
+        <H>11. Coups de main</H>
         <P>Ce sont des services ponctuels entre particuliers, sans lien de subordination. Chacun déclare ses revenus et respecte ses obligations. Les activités réglementées (transport de personnes, garde d&apos;enfants, soins) sont interdites.</P>
-        <H>8. Ce qui est interdit</H>
+        <H>12. Ce qui est interdit</H>
         <P>Objets illégaux, volés, contrefaits ou dangereux, armes, médicaments, alcool, tabac, vente d&apos;animaux, contenus haineux, sexuels ou trompeurs, harcèlement, arnaques et collecte des données d&apos;autres membres.</P>
-        <H id="moderation">9. Signalement et modération</H>
+        <H id="moderation">13. Signalement et modération</H>
         <P>Le bouton « Signaler » est présent sur chaque annonce, demande et profil. Une annonce ou une demande signalée par trois membres est masquée en attendant son examen. Quand un contenu est retiré ou un compte suspendu, la personne reçoit le motif dans son espace et peut le contester en écrivant à : <E k="email" />.</P>
-        <H>10. Sorties</H>
+        <H>14. Sorties</H>
         <P>Seul le nombre de personnes annoncées est affiché. Les réductions sont accordées par les bars, sous leur responsabilité. L&apos;abus d&apos;alcool est dangereux pour la santé.</P>
-        <H>11. Responsabilité</H>
-        <P>FIGO agit pour la sécurité du service mais ne garantit ni les objets, ni les annonces, ni le comportement des membres. Rencontrez-vous dans un lieu public.</P>
-        <H>12. Fin du compte et droit applicable</H>
-        <P>Tu peux supprimer ton compte à tout moment dans tes paramètres. Ces conditions suivent le droit français.</P>
+        <H>15. Responsabilité</H>
+        <P>FIGO répond de son propre service : l&apos;affichage des annonces, le paiement et la protection décrits ici. Il ne répond pas de l&apos;état des objets ni du comportement des membres, au-delà du remboursement prévu par la protection. Rencontrez-vous dans un lieu public.</P>
+        <H>16. Réclamation et médiation</H>
+        <P>Écris d&apos;abord à <E k="email" />. Sans solution sous un mois, tu peux saisir gratuitement le médiateur de la consommation : <E k="mediateur" />.</P>
+        <H>17. Changement des conditions</H>
+        <P>Un changement important est annoncé dans ton espace au moins 15 jours avant. Les commandes déjà payées gardent les conditions du jour de l&apos;achat.</P>
+        <H>18. Fin du compte et droit applicable</H>
+        <P>Tu peux supprimer ton compte à tout moment dans tes paramètres, une fois tes commandes terminées et ton argent versé. Ces conditions suivent le droit français. Un consommateur peut saisir le tribunal de son domicile.</P>
       </>
     ),
   },
@@ -84,17 +116,17 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
     body: (
       <>
         <H>La règle d&apos;or</H>
-        <P>Tu reçois, tu vérifies, puis tu fais le virement. Jamais l&apos;inverse.</P>
+        <P>Paie toujours sur FIGO. L&apos;argent reste bloqué jusqu&apos;à ce que tu confirmes. Hors du site, personne ne peut te rembourser.</P>
         <H>En main propre</H>
-        <P>Donnez-vous rendez-vous dans un lieu public, en journée. Teste l&apos;objet avant de payer.</P>
+        <P>Donnez-vous rendez-vous dans un lieu public, en journée. Teste l&apos;objet, puis confirme dans « Achats et ventes » avant de repartir : le vendeur est payé aussitôt.</P>
         <H>Par La Poste</H>
-        <P>Mettez-vous d&apos;accord sur les frais d&apos;envoi avant. Demande un envoi suivi et le numéro de suivi. À la réception, ouvre le colis, compare avec l&apos;annonce, puis règle le vendeur.</P>
+        <P>Tu reçois le numéro de suivi dès l&apos;envoi. À la réception, ouvre le colis et compare avec l&apos;annonce. Tout va bien : confirme. Sinon, signale le problème dans les {CHECK_DAYS.post} jours qui suivent l&apos;envoi, même si le colis n&apos;est pas arrivé.</P>
         <H>Si tu vends</H>
-        <P>Pour un objet de valeur, choisis la main propre : tu es payé au moment de la remise. Par La Poste, tu acceptes d&apos;envoyer avant d&apos;être payé. Garde des photos de l&apos;objet et la preuve de dépôt.</P>
+        <P>Ne remets jamais l&apos;objet avant de voir la commande payée dans « Achats et ventes ». En main propre, attends que l&apos;acheteur confirme devant toi. Par La Poste, photographie l&apos;objet et l&apos;emballage, et garde la preuve de dépôt.</P>
         <H>Les signes d&apos;une arnaque</H>
-        <P>On te demande de payer d&apos;avance, de cliquer sur un lien pour « recevoir ton argent », de donner un code reçu par SMS ou une photo de ta carte. Arrête tout et signale la personne.</P>
+        <P>On te demande de payer par virement ou hors du site, de cliquer sur un lien pour « recevoir ton argent », de donner un code reçu par SMS ou une photo de ta carte. Arrête tout et signale la personne.</P>
         <H>En cas de problème</H>
-        <P>FIGO ne détient pas l&apos;argent et ne peut pas rembourser. Signale le membre, contacte ta banque sans attendre et dépose plainte si besoin (service en ligne THESEE pour les escroqueries sur internet).</P>
+        <P>Ouvre la commande et choisis « Signaler un problème ». L&apos;argent reste bloqué le temps de l&apos;examen. Si tu as payé hors de FIGO, contacte ta banque sans attendre et dépose plainte (service en ligne THESEE).</P>
       </>
     ),
   },
@@ -105,7 +137,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
     body: (
       <>
         <H>Responsable</H>
-        <P><E k="nom" />, <E k="adresse" />. Contact : <E k="email" />.</P>
+        <P><E k="marque" />, SIREN <E k="siren" />, <E k="nom" />, <E k="adresse" />. Contact : <E k="email" />.</P>
         <H>Ce qui est collecté et pourquoi</H>
         <ul className="mt-3 divide-y divide-line rounded-2xl bg-white px-4">
           {DATA.map(([what, why, basis, time]) => (
@@ -115,13 +147,14 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Des copies de sauvegarde peuvent garder ces données un peu plus longtemps, avant d&apos;être remplacées.</P>
         <P>Les photos sont réduites sur ton téléphone avant l&apos;envoi, ce qui retire la position GPS qu&apos;elles peuvent contenir.</P>
         <H>Qui les reçoit</H>
-        <P>L&apos;hébergeur Hetzner (Union européenne), le service qui envoie les emails de connexion, et Google si tu choisis de te connecter avec ton compte Google. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
+        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, et l&apos;administration fiscale quand la loi l&apos;exige. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
+        <P>Stripe et Google peuvent traiter des données hors de l&apos;Union européenne, notamment aux États-Unis, dans le cadre prévu par le RGPD (décision d&apos;adéquation ou clauses types). Stripe décide lui-même de certains traitements, comme la lutte contre la fraude : <a href="https://stripe.com/fr/privacy" className="underline" target="_blank" rel="noopener noreferrer">sa politique</a>.</P>
         <H>Ce que voient les autres membres</H>
-        <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email.</P>
+        <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email. Si tu choisis La Poste, ton vendeur voit ton nom et ton adresse pour envoyer le colis.</P>
         <H>Tes droits</H>
-        <P>Accès, rectification, effacement, limitation, opposition et portabilité. Dans tes paramètres, tu peux télécharger tes données et supprimer ton compte. Pour le reste, écris à : <E k="email" />. Tu peux aussi saisir la CNIL (cnil.fr).</P>
+        <P>Accès, rectification, effacement, limitation, opposition, portabilité, et directives sur tes données après ton décès. Réponse sous un mois. Dans tes paramètres, tu peux télécharger tes données et supprimer ton compte. Pour le reste, écris à : <E k="email" />. Tu peux aussi saisir la CNIL (cnil.fr).</P>
         <H>Cookies</H>
-        <P>Un seul usage : garder ta session ouverte, 30 jours au plus sans visite. Aucun cookie publicitaire ni de mesure d&apos;audience, donc aucun bandeau.</P>
+        <P>Un seul usage : garder ta session ouverte, 30 jours au plus sans visite. Sur la page de paiement, Stripe utilise ses propres cookies pour la sécurité. Aucun cookie publicitaire ni de mesure d&apos;audience, donc aucun bandeau.</P>
       </>
     ),
   },

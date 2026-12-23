@@ -11,6 +11,11 @@ export async function POST(req: Request) {
   if (!me) return jsonError("Connecte-toi.", 401);
   if (!(await readBody(req, z.object({ confirm: z.literal("SUPPRIMER") })))) return jsonError("Tape SUPPRIMER pour confirmer.");
 
+  // De l'argent est encore en jeu : la commande doit d'abord se terminer.
+  const { count: busy } = await supabaseAdmin.from("transactions").select("id", { count: "exact", head: true })
+    .or(`and(status.in.(held,disputed),buyer_id.eq.${me.id}),and(status.in.(held,disputed),seller_id.eq.${me.id}),and(status.eq.released,seller_id.eq.${me.id},stripe_transfer_id.is.null)`);
+  if (busy !== 0) return jsonError("Tu as une commande en cours ou de l'argent à recevoir. Termine d'abord dans « Achats et ventes ».", 409);
+
   const { data: mine } = await supabaseAdmin.from("listings").select("images").eq("seller_id", me.id);
   await Promise.all([
     deletePhotos("listings", me.id, (mine ?? []).flatMap((l) => l.images as string[])),

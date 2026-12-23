@@ -2,9 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { priceLabel } from "@/components/ListingCard";
+import { PayButton } from "@/components/orders/PayButton";
 import { ReportButton } from "@/components/ReportButton";
 import { timeAgo } from "@/lib/format";
 import { deliveryLabel, isId } from "@/lib/listings";
+import { MIN_PRICE } from "@/lib/pricing";
+import { paymentsOpen } from "@/lib/stripe";
 import { createClient, requireProfile } from "@/lib/supabase/server";
 import type { Listing } from "@/types/database";
 import { OwnerActions } from "./OwnerActions";
@@ -20,6 +23,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const { data: seller } = await supabase.from("public_profiles").select("display_name, avatar_url").eq("id", l.seller_id).maybeSingle();
   const isOwner = me.id === l.seller_id;
   const isRoom = l.category === "room_match";
+  const payable = !isRoom && Number(l.price) >= MIN_PRICE;
+  const { data: order } = isOwner && l.status !== "active"
+    ? await supabase.from("transactions").select("id").eq("reference_id", l.id).eq("seller_id", me.id).in("status", ["held", "disputed", "released"]).maybeSingle() : { data: null };
   const name = seller?.display_name || "Membre FIGO";
 
   return (
@@ -41,7 +47,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
 
         <dl className="divide-y divide-line rounded-2xl bg-white px-4">
-          {[["Ville", l.city], ...(isRoom ? [] : [["Remise", deliveryLabel(l.delivery)], ["Paiement", "Entre vous, après réception"]]),
+          {[["Ville", l.city], ...(isRoom ? [] : [["Remise", deliveryLabel(l.delivery)], ...(payable ? [["Paiement", "Sur FIGO, bloqué jusqu'à réception"]] : [])]),
             ["En ligne", timeAgo(l.created_at)], ...(l.status === "reserved" ? [["État", "Réservé"]] : l.status === "sold" ? [["État", "Vendu"]] : [])].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-6 py-3"><dt className="text-ink-soft">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>
           ))}
@@ -49,14 +55,18 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
         {l.description && <p className="whitespace-pre-line break-words">{l.description}</p>}
 
-        {isOwner ? <OwnerActions id={l.id} status={l.status} /> : (
+        {isOwner ? order ? <Link href={`/commandes/${order.id}`} className="btn btn-main w-full text-lg">Voir la commande</Link> : <OwnerActions id={l.id} status={l.status} /> : (
           <>
             <div className="flex items-center gap-3"><Avatar name={name} url={seller?.avatar_url ?? null} size={48} /><p>Publié par <b>{name}</b></p></div>
-            <Link href={`/messages/${l.seller_id}?listing=${l.id}`} className="btn btn-main w-full text-lg">Écrire à {seller?.display_name || "cette personne"}</Link>
+            {payable && l.status === "active" && (
+              <PayButton target={{ listingId: l.id }} price={Number(l.price)} shipping={Number(l.shipping_price)} modes={l.delivery === "both" ? ["hand", "post"] : [l.delivery]} open={paymentsOpen()} />
+            )}
+            <Link href={`/messages/${l.seller_id}?listing=${l.id}`} className={`btn w-full text-lg ${payable && l.status === "active" && paymentsOpen() ? "btn-line" : "btn-main"}`}>Écrire à {seller?.display_name || "cette personne"}</Link>
             <p className="rounded-2xl border-2 border-line p-4 text-sm">
               {isRoom
                 ? "Ne verse jamais d'argent avant d'avoir visité le logement et signé avec le propriétaire."
-                : "Ne paie jamais d'avance. Vérifie l'objet, puis fais le virement une fois que tu l'as entre les mains."}{" "}
+                : payable ? "Paie toujours sur FIGO. Un virement, PayPal ou des espèces en dehors du site : tu n'es plus protégé."
+                : "C'est un don : ne verse jamais d'argent, même pour des frais."}{" "}
               <Link href="/legal/achat-serein" className="underline">Nos conseils</Link>
             </p>
             <div className="flex gap-6">

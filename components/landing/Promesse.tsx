@@ -21,7 +21,7 @@ const CARTES = [
   {
     t: "Les sacrifices",
     p: "Payer d'avance un inconnu, ou acheter neuf et bien trop cher.",
-    r: "main propre ou La Poste, et tu paies seulement après avoir reçu.",
+    r: "ton argent reste bloqué, et le vendeur est payé seulement quand tu as bien reçu.",
   },
 ];
 

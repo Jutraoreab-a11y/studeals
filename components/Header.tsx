@@ -77,6 +77,7 @@ export function Header({ user }: { user: HeaderUser }) {
             </div>
             <Link href="/espace" onClick={close} className={`${item} mt-1`}>Mon espace</Link>
             <Link href="/account" onClick={close} className={item}>Mes annonces et alertes</Link>
+            <Link href="/commandes" onClick={close} className={item}>Achats et ventes</Link>
             <Link href="/settings" onClick={close} className={item}>Paramètres</Link>
             {user.isAdmin && <Link href="/admin" onClick={close} className={item}>Administration</Link>}
             <button disabled={leaving} onClick={() => { setLeaving(true); logout(); }} className={`${item} text-signal`}>

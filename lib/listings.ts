@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_PRICE, MAX_SHIPPING, MIN_PRICE } from "@/lib/pricing";
 
 /** Tout ce dont un étudiant peut avoir besoin. La personne peut aussi écrire sa propre catégorie. */
 export const CATEGORIES = [
@@ -33,9 +34,10 @@ export const ListingBody = z.object({
   category: text(2, 40),
   city: CityName,
   delivery: z.enum(["hand", "post", "both"]),
+  shipping_price: z.number().min(0).max(MAX_SHIPPING),
   is_urgent: z.boolean(),
   images: z.array(photo).max(MAX_PHOTOS),
-}).strict();
+}).strict().refine((b) => b.category === ROOM_CATEGORY || b.price === 0 || (b.price >= MIN_PRICE && b.price <= MAX_PRICE));
 export type ListingInput = z.infer<typeof ListingBody>;
 
 /** Passe du formulaire aux colonnes de la base. */
@@ -44,6 +46,7 @@ export function toRow(b: ListingInput) {
   return {
     ...rest,
     price: Math.round(b.price * 100) / 100,
+    shipping_price: b.delivery === "hand" || b.price === 0 || category === ROOM_CATEGORY ? 0 : Math.round(b.shipping_price * 100) / 100,
     description: description || null,
     subcategory: category,
     category: category === ROOM_CATEGORY ? "room_match" as const : "goods" as const,

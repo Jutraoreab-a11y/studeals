@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { canonicalCity } from "@/lib/villes";
 
 type Ctx = { params: Promise<{ id: string }> };
+const PAID = "Cette annonce est déjà payée. Passe par « Achats et ventes ».";
 const Id = z.string().uuid();
 const Patch = z.union([z.object({ status: z.enum(["active", "reserved", "sold"]) }).strict(), ListingBody]);
 
@@ -34,6 +35,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     row = { ...toRow(body), city: canonicalCity(body.city) };
   }
   const { data, error } = await found.supabase.from("listings").update(row).eq("id", found.listing.id).select("id");
+  if (error?.message.includes("déjà payée")) return jsonError(PAID, 409);
   if (error || !data?.length) return jsonError("Enregistrement impossible pour le moment.", 500);
   if ("images" in body) await deletePhotos("listings", me.id, found.listing.images.filter((u) => !body.images.includes(u)));
   return NextResponse.json({ id: found.listing.id });
@@ -45,6 +47,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   const found = await load(ctx, me.id);
   if (!found) return jsonError("Annonce introuvable.", 404);
   const { data, error } = await found.supabase.from("listings").delete().eq("id", found.listing.id).select("id");
+  if (error?.message.includes("déjà payée")) return jsonError(PAID, 409);
   if (error || !data?.length) return jsonError("Suppression impossible pour le moment.", 500);
   await deletePhotos("listings", me.id, found.listing.images);
   return NextResponse.json({ ok: true });

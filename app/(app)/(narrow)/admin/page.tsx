@@ -2,12 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { timeAgo } from "@/lib/format";
+import { euros, timeAgo } from "@/lib/format";
 import { REPORT_REASONS } from "@/lib/legal";
 import { AdminAction } from "./AdminAction";
 import { DealForm } from "./DealForm";
 
 const TABS = [
+  { key: "litiges", label: "Commandes" },
   { key: "reports", label: "Signalements" },
   { key: "venues", label: "Bars" },
 ] as const;
@@ -18,11 +19,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   if (!(await requireAdmin())) notFound();
   const { tab = "reports" } = await searchParams;
 
-  const [{ count: nReports }, { count: nApps }] = await Promise.all([
+  const [{ count: nReports }, { count: nApps }, { count: nDisputes }] = await Promise.all([
     supabaseAdmin.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
     supabaseAdmin.from("venue_applications").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "disputed"),
   ]);
-  const badge: Record<string, number> = { reports: nReports ?? 0, venues: nApps ?? 0 };
+  const badge: Record<string, number> = { reports: nReports ?? 0, venues: nApps ?? 0, litiges: nDisputes ?? 0 };
 
   return (
     <div className="pt-4">
@@ -36,9 +38,53 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         ))}
       </nav>
       <div className="mt-6">
+        {tab === "litiges" && <Orders />}
         {tab === "reports" && <Reports />}
         {tab === "venues" && <Venues />}
       </div>
+    </div>
+  );
+}
+
+async function Orders() {
+  const year = new Date().getFullYear();
+  const [{ data: rows }, { data: sales }, { count: held }, { count: waiting }, { count: refunds }] = await Promise.all([
+    supabaseAdmin.from("transactions").select("id, title, amount, shipping, platform_fee, delivery, tracking, buyer:users!transactions_buyer_id_fkey(id, display_name), seller:users!transactions_seller_id_fkey(id, display_name), disputes(reason, details, created_at)").eq("status", "disputed").order("held_at"),
+    supabaseAdmin.rpc("sales_year", { p_year: year }),
+    supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "held"),
+    supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "released").is("stripe_transfer_id", null),
+    supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "refunded").is("stripe_refund_id", null).not("stripe_payment_intent_id", "is", null),
+  ]);
+  const fees = ((sales ?? []) as { fees: number }[]).reduce((n, s) => n + Number(s.fees), 0);
+  type Person = { id: string; display_name: string | null } | null;
+  return (
+    <div className="space-y-6">
+      <dl className="grid grid-cols-2 gap-3">
+        {[[`Commissions ${year}, avant frais Stripe`, euros(Math.round(fees * 100) / 100)], ["Commandes en cours", held ?? 0], ["Versements en attente", waiting ?? 0], ["Remboursements à relancer", refunds ?? 0]].map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-white p-4"><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-display mt-1 text-2xl font-extrabold">{v}</dd></div>
+        ))}
+      </dl>
+      <a href={`/api/admin/dac7?annee=${year}`} download className="btn btn-line w-full">Télécharger le récapitulatif fiscal {year}</a>
+      <h2 className="font-display text-xl font-bold">Problèmes à trancher</h2>
+      {!rows?.length ? <p className="text-ink-soft">Aucun problème en attente.</p> : (
+        <ul className="space-y-4">
+          {rows.map((o) => {
+            const d = [o.disputes].flat()[0] as { details: string | null; created_at: string } | undefined;
+            const buyer = o.buyer as unknown as Person, seller = o.seller as unknown as Person;
+            return (
+              <li key={o.id} className="rounded-2xl bg-white p-4">
+                <p className="font-semibold">{o.title}, {euros(Number(o.amount) + Number(o.shipping))}</p>
+                <p className="text-sm text-ink-soft">Acheteur : {buyer?.display_name ?? "?"}. Vendeur : {seller?.display_name ?? "?"}.{o.tracking ? ` Suivi : ${o.tracking}.` : ""}</p>
+                {d && <p className="mt-2 whitespace-pre-line break-words text-sm">{d.details} <span className="text-ink-soft">({timeAgo(d.created_at)})</span></p>}
+                <AdminAction endpoint={`/api/admin/litiges/${o.id}`} options={[
+                  { label: "Rembourser l'acheteur", body: { action: "refund" }, tone: "primary" },
+                  { label: "Payer le vendeur", body: { action: "release" } },
+                ]} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

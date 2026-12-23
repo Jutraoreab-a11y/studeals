@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const ITEMS = [
-  { href: "/espace", label: "Accueil", match: ["/espace", "/account", "/settings", "/admin"] },
+  { href: "/espace", label: "Accueil", match: ["/espace", "/account", "/commandes", "/settings", "/admin"] },
   { href: "/marketplace", label: "Trouvailles", match: ["/marketplace"] },
   { href: "/gigs", label: "Coups de main", match: ["/gigs"] },
   { href: "/nightlife", label: "Ce soir", match: ["/nightlife"] },

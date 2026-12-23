@@ -5,7 +5,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL, cookieOptions, isOutage } from "./conf
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
 /** Pages réservées à l'espace client. Tout le reste (accueil, connexion, textes légaux) est public. */
-const PRIVATE = ["/espace", "/marketplace", "/gigs", "/nightlife", "/messages", "/account", "/settings", "/admin"];
+const PRIVATE = ["/espace", "/marketplace", "/gigs", "/nightlife", "/messages", "/account", "/commandes", "/settings", "/admin"];
 const isPrivate = (p: string) => PRIVATE.some((r) => p === r || p.startsWith(`${r}/`));
 
 /**
