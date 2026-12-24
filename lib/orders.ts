@@ -59,7 +59,7 @@ export async function startCheckout(o: {
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
     locale: "fr",
-    payment_method_types: ["card"],
+    allowed_payment_method_types: ["card"],
     client_reference_id: tx.id,
     customer_email: o.buyerEmail ?? undefined,
     line_items: [line(o.title, t.price), ...(t.shipping ? [line("Frais d'envoi", t.shipping)] : []), line("Protection acheteur FIGO", t.fee)],
