@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { notify } from "@/lib/notify";
+import { notify, sendMail } from "@/lib/notify";
 import { jsonError } from "@/lib/api";
 
 const Body = z.object({
@@ -63,6 +63,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         : `Un de tes contenus a été retiré. Motif : ${decision} Tu peux contester en écrivant au support.`,
       href: "/legal/cgu#moderation",
     });
+    await sendMail(author, action === "ban" ? "Ton compte FIGO est suspendu" : "Un de tes contenus FIGO est retiré", `Motif : ${decision}\n\nTu peux contester cette décision : ${process.env.NEXT_PUBLIC_APP_URL ?? ""}/legal/cgu#moderation`);
   }
   return NextResponse.json({ ok: true });
 }

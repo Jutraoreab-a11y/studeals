@@ -10,11 +10,13 @@ export function AdminAction({ endpoint, options, noteKey = "decision" }: { endpo
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const anyNote = options.some((o) => o.needsNote !== false);
 
   async function run(o: Option) {
     setBusy(true);
     setError(null);
+    setNotice(null);
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -24,6 +26,7 @@ export function AdminAction({ endpoint, options, noteKey = "decision" }: { endpo
     setBusy(false);
     if (!res.ok) return setError(data.error ?? "Erreur");
     setNote("");
+    setNotice(data.notice ?? null);
     router.refresh();
   }
 
@@ -48,6 +51,7 @@ export function AdminAction({ endpoint, options, noteKey = "decision" }: { endpo
           </button>
         ))}
       </div>
+      {notice && <p role="status" className="text-sm text-trust">{notice}</p>}
       {error && <p role="alert" className="text-sm text-signal">{error}</p>}
     </div>
   );

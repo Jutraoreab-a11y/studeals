@@ -8,6 +8,8 @@ import { AdminAction } from "./AdminAction";
 import { DealForm } from "./DealForm";
 
 const TABS = [
+  { key: "comptes", label: "Comptes" },
+  { key: "annonces", label: "Annonces" },
   { key: "litiges", label: "Commandes" },
   { key: "reports", label: "Signalements" },
   { key: "venues", label: "Bars" },
@@ -15,9 +17,10 @@ const TABS = [
 
 export const metadata = { title: "Administration | FIGO", robots: { index: false } };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string; q?: string; vue?: string }> }) {
   if (!(await requireAdmin())) notFound();
-  const { tab = "reports" } = await searchParams;
+  const { tab = "comptes", q: rawQ, vue = "" } = await searchParams;
+  const q = typeof rawQ === "string" ? rawQ.trim().slice(0, 80) : "";
 
   const [{ count: nReports }, { count: nApps }, { count: nDisputes }] = await Promise.all([
     supabaseAdmin.from("reports").select("id", { count: "exact", head: true }).eq("status", "open"),
@@ -28,8 +31,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="pt-4">
-      <h1 className="font-display text-3xl font-extrabold">Admin</h1>
-      <nav className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
+      <h1 className="font-display text-3xl font-extrabold">Pilotage</h1>
+      <nav className="mt-4 flex flex-wrap gap-2">
         {TABS.map((t) => (
           <Link key={t.key} href={`/admin?tab=${t.key}`} aria-current={tab === t.key ? "page" : undefined}
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${tab === t.key ? "bg-ink text-white" : "bg-white"}`}>
@@ -38,11 +41,97 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         ))}
       </nav>
       <div className="mt-6">
+        {tab === "comptes" && <Accounts q={q} only={vue === "bloques"} />}
+        {tab === "annonces" && <Listings q={q} removed={vue === "retirees"} />}
         {tab === "litiges" && <Orders />}
         {tab === "reports" && <Reports />}
         {tab === "venues" && <Venues />}
       </div>
     </div>
+  );
+}
+
+function Search({ tab, q, vue, label, toggle }: { tab: string; q: string; vue: string; label: string; toggle: { on: boolean; key: string; label: string } }) {
+  return (
+    <div className="mb-4 space-y-3">
+      <form className="flex gap-2" role="search">
+        <input type="hidden" name="tab" value={tab} />{vue && <input type="hidden" name="vue" value={vue} />}
+        <input name="q" defaultValue={q} placeholder={label} aria-label={label} maxLength={80} className="min-h-11 w-full min-w-0 rounded-xl border-2 border-line bg-paper px-3" />
+        <button className="btn btn-line shrink-0">Chercher</button>
+      </form>
+      <Link href={`/admin?tab=${tab}${toggle.on ? "" : `&vue=${toggle.key}`}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline">{toggle.on ? "Tout afficher" : toggle.label}</Link>
+    </div>
+  );
+}
+
+const LIMIT = 100;
+/** Texte cherché, sans les caractères réservés des filtres. */
+const pattern = (q: string) => `%${q.replace(/[%_,()"\\*]/g, " ").trim()}%`;
+
+async function Accounts({ q, only }: { q: string; only: boolean }) {
+  let query = supabaseAdmin.from("users").select("id, email, display_name, city, is_admin, is_banned, created_at").is("deleted_at", null).order("created_at", { ascending: false }).limit(LIMIT);
+  if (q) query = query.or(`email.ilike.${pattern(q)},display_name.ilike.${pattern(q)}`);
+  if (only) query = query.eq("is_banned", true);
+  const { data } = await query;
+  return (
+    <>
+      <Search tab="comptes" q={q} vue={only ? "bloques" : ""} label="Nom ou e-mail" toggle={{ on: only, key: "bloques", label: "Voir les comptes bloqués" }} />
+      {!data?.length ? <p className="text-ink-soft">Aucun compte.</p> : (
+        <ul className="space-y-3">
+          {data.map((u) => (
+            <li key={u.id} className="rounded-2xl bg-white p-4">
+              <p className="font-semibold">{u.display_name || "Sans nom"}{u.is_admin ? " (administrateur)" : ""}{u.is_banned && <span className="ml-2 rounded-full bg-signal px-2 py-0.5 text-xs">Bloqué</span>}</p>
+              <p className="break-all text-sm text-ink-soft">{u.email}{u.city ? `, ${u.city}` : ""}, inscrit {timeAgo(u.created_at)}</p>
+              {!u.is_admin && (
+                <details className="mt-2">
+                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold underline">{u.is_banned ? "Réactiver ce compte" : "Bloquer ce compte"}</summary>
+                  <AdminAction endpoint="/api/admin/moderation" options={[u.is_banned
+                    ? { label: "Réactiver", body: { op: "unban", id: u.id }, tone: "primary" }
+                    : { label: "Bloquer", body: { op: "ban", id: u.id }, tone: "danger" }]} />
+                </details>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {data?.length === LIMIT && <p className="mt-3 text-sm text-ink-soft">Les {LIMIT} plus récents sont affichés. Utilise la recherche pour les autres.</p>}
+    </>
+  );
+}
+
+async function Listings({ q, removed }: { q: string; removed: boolean }) {
+  let query = supabaseAdmin.from("listings").select("id, title, price, city, status, created_at, seller:users!listings_seller_id_fkey(display_name, email, is_banned)").in("status", removed ? ["removed"] : ["active", "reserved"]).order("created_at", { ascending: false }).limit(LIMIT);
+  if (q) query = query.or(`title.ilike.${pattern(q)},city.ilike.${pattern(q)}`);
+  const { data } = await query;
+  return (
+    <>
+      <Search tab="annonces" q={q} vue={removed ? "retirees" : ""} label="Titre ou ville" toggle={{ on: removed, key: "retirees", label: "Voir les annonces retirées" }} />
+      {!data?.length ? <p className="text-ink-soft">Aucune annonce.</p> : (
+        <ul className="space-y-3">
+          {data.map((l) => {
+            const seller = l.seller as unknown as { display_name: string | null; email: string; is_banned: boolean } | null;
+            return (
+              <li key={l.id} className="rounded-2xl bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 break-words font-semibold">{l.title}, {euros(Number(l.price))}</p>
+                  {!removed && <Link href={`/marketplace/${l.id}`} className="shrink-0 text-sm underline">Voir</Link>}
+                </div>
+                <p className="break-all text-sm text-ink-soft">{seller?.display_name || seller?.email || "Vendeur inconnu"}{l.city ? `, ${l.city}` : ""}, {timeAgo(l.created_at)}{l.status === "reserved" ? ", réservée" : ""}</p>
+                {l.status === "reserved" ? <p className="mt-2 text-sm">Une commande est en cours : elle se traite dans « Commandes ».</p> : removed && seller?.is_banned ? <p className="mt-2 text-sm">Réactive d&apos;abord le compte du vendeur.</p> : (
+                  <details className="mt-2">
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold underline">{removed ? "Remettre en ligne" : "Retirer cette annonce"}</summary>
+                    <AdminAction endpoint="/api/admin/moderation" options={[removed
+                      ? { label: "Remettre en ligne", body: { op: "restore", id: l.id }, tone: "primary" }
+                      : { label: "Retirer", body: { op: "remove", id: l.id }, tone: "danger" }]} />
+                  </details>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {data?.length === LIMIT && <p className="mt-3 text-sm text-ink-soft">Les {LIMIT} plus récentes sont affichées. Utilise la recherche pour les autres.</p>}
+    </>
   );
 }
 
