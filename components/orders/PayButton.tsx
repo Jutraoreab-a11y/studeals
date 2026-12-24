@@ -9,13 +9,15 @@ import { FEE_TEXT, totals } from "@/lib/pricing";
 type Mode = "hand" | "post";
 
 /** Détail du prix et bouton qui ouvre la page de paiement sécurisée. */
-export function PayButton({ target, price, shipping = 0, modes, open, label = "Acheter" }: {
+export function PayButton({ target, price, shipping = 0, modes, open, testable = false, label = "Acheter" }: {
   target: { listingId: string } | { gigId: string; workerId: string };
-  price: number; shipping?: number; modes?: Mode[]; open: boolean; label?: string;
+  price: number; shipping?: number; modes?: Mode[]; open: boolean; testable?: boolean; label?: string;
 }) {
   const toast = useToast();
   const [mode, setMode] = useState<Mode>(modes?.[0] ?? "hand");
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
+  const coded = testable && code.trim() !== "";
   const t = totals(price, mode === "post" ? shipping : 0);
 
   // Retour arrière depuis la page de paiement : le bouton redevient utilisable.
@@ -27,7 +29,9 @@ export function PayButton({ target, price, shipping = 0, modes, open, label = "A
 
   async function pay() {
     setBusy(true);
-    const { data, error } = await call<{ url: string }>("/api/paiements/commander", "POST", "listingId" in target ? { ...target, delivery: mode } : target);
+    const { data, error } = await call<{ url: string }>("/api/paiements/commander", "POST", {
+      ...target, ...("listingId" in target ? { delivery: mode } : {}), ...(coded ? { code: code.trim() } : {}),
+    });
     if (error || !data) { setBusy(false); return toast(error ?? "Paiement indisponible."); }
     window.location.assign(data.url);
   }
@@ -52,7 +56,12 @@ export function PayButton({ target, price, shipping = 0, modes, open, label = "A
         ))}
         <div className="flex justify-between gap-4 border-t border-line pt-2 text-lg font-bold"><dt>Total</dt><dd>{euros(t.total)}</dd></div>
       </dl>
-      <button onClick={pay} disabled={busy || !open} className="btn btn-main w-full text-lg">{busy ? "Ouverture du paiement…" : open ? `${label} et payer ${euros(t.total)}` : "Paiement bientôt ouvert"}</button>
+      {testable && (
+        <label className="block"><span className="font-semibold">Code promo</span>
+          <input className="field mt-1.5 uppercase" value={code} onChange={(e) => setCode(e.target.value)} maxLength={30} autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+        </label>
+      )}
+      <button onClick={pay} disabled={busy || (!open && !coded)} className="btn btn-main w-full text-lg">{busy ? "Ouverture du paiement…" : coded ? "Continuer avec ce code" : open ? `${label} et payer ${euros(t.total)}` : "Paiement bientôt ouvert"}</button>
       <p className="text-sm text-ink-soft">
         L&apos;argent reste bloqué jusqu&apos;à ce que tu confirmes que tout va bien. La protection ({FEE_TEXT}) te rembourse en cas de problème.{" "}
         En payant, tu acceptes les <Link href="/legal/cgu#paiement" className="underline">conditions</Link>.

@@ -7,6 +7,7 @@ import { ReportButton } from "@/components/ReportButton";
 import { timeAgo } from "@/lib/format";
 import { deliveryLabel, isId } from "@/lib/listings";
 import { MIN_PRICE } from "@/lib/pricing";
+import { canTest } from "@/lib/essai";
 import { paymentsOpen } from "@/lib/stripe";
 import { createClient, requireProfile } from "@/lib/supabase/server";
 import type { Listing } from "@/types/database";
@@ -25,7 +26,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const isRoom = l.category === "room_match";
   const payable = !isRoom && Number(l.price) >= MIN_PRICE;
   const { data: order } = isOwner && l.status !== "active"
-    ? await supabase.from("transactions").select("id").eq("reference_id", l.id).eq("seller_id", me.id).in("status", ["held", "disputed", "released"]).maybeSingle() : { data: null };
+    ? await supabase.from("transactions").select("id").eq("reference_id", l.id).eq("seller_id", me.id).in("status", ["held", "disputed", "released"]).order("created_at", { ascending: false }).limit(1).maybeSingle() : { data: null };
   const name = seller?.display_name || "Membre FIGO";
 
   return (
@@ -59,7 +60,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <>
             <div className="flex items-center gap-3"><Avatar name={name} url={seller?.avatar_url ?? null} size={48} /><p>Publié par <b>{name}</b></p></div>
             {payable && l.status === "active" && (
-              <PayButton target={{ listingId: l.id }} price={Number(l.price)} shipping={Number(l.shipping_price)} modes={l.delivery === "both" ? ["hand", "post"] : [l.delivery]} open={paymentsOpen()} />
+              <PayButton target={{ listingId: l.id }} price={Number(l.price)} shipping={Number(l.shipping_price)} modes={l.delivery === "both" ? ["hand", "post"] : [l.delivery]} open={paymentsOpen()} testable={canTest(me)} />
             )}
             <Link href={`/messages/${l.seller_id}?listing=${l.id}`} className={`btn w-full text-lg ${payable && l.status === "active" && paymentsOpen() ? "btn-line" : "btn-main"}`}>Écrire à {seller?.display_name || "cette personne"}</Link>
             <p className="rounded-2xl border-2 border-line p-4 text-sm">

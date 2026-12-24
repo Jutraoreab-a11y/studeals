@@ -8,7 +8,7 @@ export async function logout() {
 }
 
 /** Appel d'une route de FIGO. Renvoie les données, ou un message d'erreur lisible. */
-export async function call<T = { id: string }>(url: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<{ data?: T; error?: string }> {
+export async function call<T = { id: string }>(url: string, method: "GET" | "POST" | "PATCH" | "DELETE", body?: unknown): Promise<{ data?: T; error?: string }> {
   try {
     const res = await fetch(url, {
       method,

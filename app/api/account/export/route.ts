@@ -14,8 +14,8 @@ export async function GET() {
     supabase.from("messages").select("sender_id, recipient_id, body, created_at"),
     supabase.from("alerts").select("keyword, max_price, city"),
     supabase.from("notifications").select("kind, title, created_at"),
-    supabase.from("nightlife_checkins").select("venue_id, date"),
-    supabase.from("transactions").select("id, type, title, buyer_id, seller_id, amount, shipping, platform_fee, delivery, status, ship_address, tracking, created_at, closed_at").or(`buyer_id.eq.${me.id},held_at.not.is.null`),
+    supabaseAdmin.from("soir_presences").select("kind, place_id, lng, lat, until").eq("user_id", me.id),
+    supabase.from("transactions").select("id, type, title, buyer_id, seller_id, amount, shipping, platform_fee, delivery, status, is_test, ship_address, tracking, created_at, closed_at").or(`buyer_id.eq.${me.id},held_at.not.is.null`),
     supabaseAdmin.from("seller_tax_info").select("*").eq("user_id", me.id).maybeSingle(),
   ]);
   const profil = { id: me.id, email: me.email, prenom: me.display_name, ville: me.city, photo: me.avatar_url, cree_le: me.created_at };

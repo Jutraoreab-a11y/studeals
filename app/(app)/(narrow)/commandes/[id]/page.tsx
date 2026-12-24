@@ -35,7 +35,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     ["Remise", o.delivery === "post" ? "La Poste" : o.delivery === "hand" ? "Main propre" : "Coup de main"],
     ["Prix", euros(o.amount)],
     ...(Number(o.shipping) ? [["Envoi", euros(o.shipping)] as [string, string]] : []),
-    ...(seller ? [["Tu reçois", euros(gain)] as [string, string]] : [["Protection acheteur", euros(o.platform_fee)], ["Total payé", euros(Math.round((gain + Number(o.platform_fee)) * 100) / 100)]] as [string, string][]),
+    ...(seller ? [["Tu reçois", euros(o.is_test ? 0 : gain)] as [string, string]] : [["Protection acheteur", euros(o.platform_fee)], ["Total payé", euros(o.is_test ? 0 : Math.round((gain + Number(o.platform_fee)) * 100) / 100)]] as [string, string][]),
     ...(o.held_at ? [["Payé le", dateOf(o.held_at)] as [string, string]] : []),
     ...(o.tracking ? [["Suivi", o.tracking] as [string, string]] : []),
   ];
@@ -47,6 +47,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <p className="text-ink-soft"><Link href="/commandes" className="underline">Achats et ventes</Link></p>
         <h1 className="font-display mt-1 break-words text-3xl font-extrabold leading-tight">{o.title}</h1>
         <p className="mt-3 inline-block rounded-xl bg-sticker px-4 py-1.5 font-bold">{stateLabel(o)}</p>
+        {o.is_test && <p className="card mt-4 font-semibold">Commande d&apos;essai : personne n&apos;a payé et personne ne sera payé. N&apos;envoie rien et ne remets rien.</p>}
         <p className="mt-4 text-lg">{nextStep(o, seller)}</p>
       </div>
       {seller && a && ["held", "disputed"].includes(o.status) && (

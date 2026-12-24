@@ -61,6 +61,7 @@ export interface Order {
   platform_fee: number;
   delivery: "hand" | "post" | "service";
   status: OrderStatus;
+  is_test: boolean;
   ship_address: { name: string; line1: string; line2: string | null; postal_code: string; city: string } | null;
   tracking: string | null;
   created_at: string;

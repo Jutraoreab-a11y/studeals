@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     supabaseAdmin.from("gig_applications").delete().eq("worker_id", me.id),
     supabaseAdmin.from("alerts").delete().eq("user_id", me.id),
     supabaseAdmin.from("notifications").delete().eq("user_id", me.id),
-    supabaseAdmin.from("nightlife_checkins").delete().eq("user_id", me.id),
+    supabaseAdmin.from("soir_presences").delete().eq("user_id", me.id),
   ]);
 
   await (await createClient()).auth.signOut({ scope: "global" });

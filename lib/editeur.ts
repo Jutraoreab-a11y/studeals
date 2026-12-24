@@ -14,6 +14,8 @@ export const EDITEUR: Record<Cle, string | null> = {
   email: null, // adresse de contact et d'assistance
   telephone: null,
   tva: "FR81106031305",
+  // Franchise en base de TVA (choix du propriétaire, 24/12/2026) : voir TVA_MENTION
   mediateur: null, // médiateur de la consommation : nom, adresse et site
 };
+export const TVA_MENTION = "TVA non applicable, article 293 B du CGI";
 export const editeurComplet = Object.values(EDITEUR).every(Boolean);

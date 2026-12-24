@@ -5,6 +5,7 @@ import { PayButton } from "@/components/orders/PayButton";
 import { ReportButton } from "@/components/ReportButton";
 import { euros, gigCategoryLabel, timeAgo } from "@/lib/format";
 import { isId } from "@/lib/listings";
+import { canTest } from "@/lib/essai";
 import { paymentsOpen } from "@/lib/stripe";
 import { createClient, requireProfile } from "@/lib/supabase/server";
 import type { Gig } from "@/types/database";
@@ -31,7 +32,7 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
   const nameOf = (pid: string) => person(pid)?.display_name || "Membre FIGO";
 
   const { data: order } = ["in_progress", "completed"].includes(gig.status) && (mine || gig.worker_id === me.id)
-    ? await supabase.from("transactions").select("id").eq("reference_id", gig.id).in("status", ["held", "disputed", "released"]).maybeSingle() : { data: null };
+    ? await supabase.from("transactions").select("id").eq("reference_id", gig.id).in("status", ["held", "disputed", "released"]).order("created_at", { ascending: false }).limit(1).maybeSingle() : { data: null };
 
   return (
     <article className="mx-auto max-w-2xl space-y-6">
@@ -60,7 +61,7 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
                 <p className="flex items-center gap-3 font-semibold"><Avatar name={nameOf(a.worker_id)} url={person(a.worker_id)?.avatar_url ?? null} />{nameOf(a.worker_id)}</p>
                 {a.note && <p className="break-words">{a.note}</p>}
                 <Link href={`/messages/${a.worker_id}?gig=${gig.id}`} className="btn btn-line w-full">Écrire</Link>
-                <PayButton target={{ gigId: gig.id, workerId: a.worker_id }} price={Number(gig.reward_amount)} open={paymentsOpen()} label="Choisir" />
+                <PayButton target={{ gigId: gig.id, workerId: a.worker_id }} price={Number(gig.reward_amount)} open={paymentsOpen()} testable={canTest(me)} label="Choisir" />
               </div>
             ))}
             <GigAction gigId={gig.id} body={{ action: "cancel" }} label="Annuler ma demande" confirm="Oui, annuler" done="Demande annulée." />

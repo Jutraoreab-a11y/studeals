@@ -18,6 +18,13 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 }
 
+.carte-soir { color: var(--color-ink); }
+.carte-soir .maplibregl-ctrl-group { background: var(--color-white); }
+.carte-soir .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+.carte-soir .maplibregl-ctrl-group button + button { border-top-color: var(--color-line); }
+.carte-soir .maplibregl-ctrl-icon { filter: invert(1); }
+.carte-soir .maplibregl-ctrl.maplibregl-ctrl-attrib { background: var(--color-paper); color: var(--color-ink-soft); }
+.carte-soir .maplibregl-ctrl-attrib a { color: inherit; }
 html { color-scheme: dark; background: var(--color-paper); -webkit-tap-highlight-color: transparent; }
 body { background: var(--color-paper); color: var(--color-ink); }
 button, select, summary { cursor: pointer; }

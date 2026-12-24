@@ -11,7 +11,7 @@ import { createClient, requireProfile } from "@/lib/supabase/server";
 import type { Order } from "@/types/database";
 
 export const metadata = { title: "Achats et ventes | FIGO" };
-const COLS = "id, type, reference_id, buyer_id, seller_id, amount, platform_fee, shipping, delivery, title, status, ship_address, tracking, created_at, held_at, shipped_at, released_at, closed_at, close_reason";
+const COLS = "id, type, reference_id, buyer_id, seller_id, amount, platform_fee, shipping, delivery, title, status, is_test, ship_address, tracking, created_at, held_at, shipped_at, released_at, closed_at, close_reason";
 
 export default async function OrdersPage() {
   const me = await requireProfile();
@@ -36,8 +36,8 @@ export default async function OrdersPage() {
       {rows.map((o) => (
         <li key={o.id}>
           <Link href={`/commandes/${o.id}`} className="flex min-h-14 items-center justify-between gap-4 p-4">
-            <span className="min-w-0"><b className="block truncate">{o.title}</b><span className="text-sm text-ink-soft">{stateLabel(o)}</span></span>
-            <span className="font-display shrink-0 text-xl font-bold">{euros(seller ? Number(o.amount) + Number(o.shipping) : totals(o.amount, o.shipping).total)}</span>
+            <span className="min-w-0"><b className="block truncate">{o.title}</b><span className="text-sm text-ink-soft">{o.is_test && "Essai, "}{stateLabel(o)}</span></span>
+            <span className="font-display shrink-0 text-xl font-bold">{euros(o.is_test ? 0 : seller ? Number(o.amount) + Number(o.shipping) : totals(o.amount, o.shipping).total)}</span>
           </Link>
         </li>
       ))}

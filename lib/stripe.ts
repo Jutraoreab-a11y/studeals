@@ -14,5 +14,5 @@ export const stripe = new Stripe(key || "sk_test_cle_absente", {
 });
 
 /** Les achats s'ouvrent quand l'interrupteur est mis, la clé présente et l'identité légale complète. */
-export const paymentsOpen = () => !!bench || (process.env.PAYMENTS_OPEN === "1" && !!key && editeurComplet);
+export const paymentsOpen = () => (!!bench && process.env.PAYMENTS_OPEN !== "0") || (process.env.PAYMENTS_OPEN === "1" && !!key && editeurComplet);
 export const appUrl = () => process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EDITEUR } from "@/lib/editeur";
+import { EDITEUR, TVA_MENTION } from "@/lib/editeur";
 import { CHECK_DAYS, FEE_TEXT, MAX_PRICE, MIN_PRICE, SHIP_DAYS, totals } from "@/lib/pricing";
 import { euros } from "@/lib/format";
 
@@ -21,7 +21,8 @@ const DATA: [string, string, string, string][] = [
   ["Mot de passe", "Connexion ; seule une empreinte illisible est gardée", "Contrat", "Durée du compte"],
   ["Annonces, photos, demandes, alertes", "Fonctionnement du service", "Contrat", "Jusqu'à leur suppression ou celle du compte"],
   ["Messages", "Échanges entre membres, modération", "Contrat", "Conservés pour l'autre personne, sans ton nom après suppression du compte"],
-  ["« J'y vais ce soir »", "Total affiché par bar, jamais ton nom", "Action volontaire", "Deux jours environ"],
+  ["« J'y vais » et « J'y suis »", "Total affiché par endroit et point jaune sur la carte, jamais ton nom", "Consentement", "Jusqu'à 6 h du matin pour « J'y vais », trois heures pour « J'y suis »"],
+  ["Position, si tu l'actives", "Point jaune sans nom sur la carte ; arrondie à environ 200 m sur ton appareil avant l'envoi", "Consentement", "Une heure, ou dès que tu retires ton point"],
   ["Commandes : objet, prix, dates, numéro de suivi", "Paiement, versement, remboursement et litiges", "Contrat", "Dix ans, durée légale des pièces comptables"],
   ["Nom et adresse de livraison", "Envoi par La Poste ; visibles par le vendeur pendant la commande", "Contrat", "Six mois après la fin de la commande"],
   ["Identité et compte bancaire du vendeur", "Versement ; saisis et gardés par Stripe, FIGO n'y a pas accès", "Obligation légale", "Selon la politique de Stripe"],
@@ -42,7 +43,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>SIREN : <E k="siren" />. SIRET du siège : <E k="siret" />.</P>
         <P>Code APE : <E k="activite" />.</P>
         <P>Siège : <E k="adresse" />.</P>
-        <P>Numéro de TVA intracommunautaire : <E k="tva" />.</P>
+        <P>Numéro de TVA intracommunautaire : <E k="tva" />. {TVA_MENTION}.</P>
         <P>Directeur de la publication : <E k="directeur" />.</P>
         <P>Email : <E k="email" />. Téléphone : <E k="telephone" />. L&apos;email sert aussi de point de contact pour les autorités et les utilisateurs au titre du règlement européen sur les services numériques.</P>
         <H>Hébergement</H>
@@ -70,7 +71,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H id="particuliers">3. Ventes entre particuliers</H>
         <P>Le droit de rétractation et la garantie légale de conformité ne s&apos;appliquent pas entre particuliers. La garantie des vices cachés du Code civil reste applicable.</P>
         <H id="paiement">4. Prix, paiement et protection acheteur</H>
-        <P>Le vendeur fixe son prix, de {euros(MIN_PRICE)} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer.</P>
+        <P>Le vendeur fixe son prix, de {euros(MIN_PRICE)} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer. {TVA_MENTION}.</P>
         <P>Le vendeur reçoit tout son prix et les frais d&apos;envoi. FIGO ne lui prend rien.</P>
         <P>Le paiement se fait par carte sur la page sécurisée de Stripe. Le vendeur donne mandat à FIGO d&apos;encaisser le prix pour son compte. L&apos;argent est bloqué jusqu&apos;à la fin de la commande. Payer ou demander à payer un objet en vente hors de FIGO est interdit et fait perdre toute protection.</P>
         <H id="livraison">5. Remise, vérification et versement</H>
@@ -97,7 +98,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H id="moderation">13. Signalement et modération</H>
         <P>Le bouton « Signaler » est présent sur chaque annonce, demande et profil. Une annonce ou une demande signalée par trois membres est masquée en attendant son examen. Quand un contenu est retiré ou un compte suspendu, la personne reçoit le motif dans son espace et peut le contester en écrivant à : <E k="email" />.</P>
         <H>14. Sorties</H>
-        <P>Seul le nombre de personnes annoncées est affiché. Les réductions sont accordées par les bars, sous leur responsabilité. L&apos;abus d&apos;alcool est dangereux pour la santé.</P>
+        <P>La carte montre des points jaunes et des totaux, jamais de nom. Les lieux viennent d&apos;OpenStreetMap et y figurent à titre d&apos;information : sauf mention contraire, ils ne sont pas partenaires de FIGO. Leurs horaires et leur ouverture ne sont pas garantis. Les réductions sont accordées par les bars, sous leur responsabilité. L&apos;abus d&apos;alcool est dangereux pour la santé.</P>
         <H>15. Responsabilité</H>
         <P>FIGO répond de son propre service : l&apos;affichage des annonces, le paiement et la protection décrits ici. Il ne répond pas de l&apos;état des objets ni du comportement des membres, au-delà du remboursement prévu par la protection. Rencontrez-vous dans un lieu public.</P>
         <H>16. Réclamation et médiation</H>
@@ -147,7 +148,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Des copies de sauvegarde peuvent garder ces données un peu plus longtemps, avant d&apos;être remplacées.</P>
         <P>Les photos sont réduites sur ton téléphone avant l&apos;envoi, ce qui retire la position GPS qu&apos;elles peuvent contenir.</P>
         <H>Qui les reçoit</H>
-        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, et l&apos;administration fiscale quand la loi l&apos;exige. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
+        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, et l&apos;administration fiscale quand la loi l&apos;exige. Quand tu ouvres « Ce soir », le fond de carte est chargé depuis OpenFreeMap, qui reçoit ton adresse IP et la zone affichée, mais ni ton nom ni ta position. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
         <P>Stripe et Google peuvent traiter des données hors de l&apos;Union européenne, notamment aux États-Unis, dans le cadre prévu par le RGPD (décision d&apos;adéquation ou clauses types). Stripe décide lui-même de certains traitements, comme la lutte contre la fraude : <a href="https://stripe.com/fr/privacy" className="underline" target="_blank" rel="noopener noreferrer">sa politique</a>.</P>
         <H>Ce que voient les autres membres</H>
         <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email. Si tu choisis La Poste, ton vendeur voit ton nom et ton adresse pour envoyer le colis.</P>

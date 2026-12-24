@@ -30,7 +30,7 @@ export function nextStep(o: Order, seller: boolean) {
     return seller ? `L'acheteur a jusqu'au ${limit} pour signaler un problème. Sans réponse, tu es payé.` : `Confirme, ou signale un problème avant le ${limit}. Après, la personne est payée.`;
   }
   if (o.status === "disputed") return seller ? "L'argent reste bloqué. Écris à l'acheteur pour trouver une solution, ou rembourse-le. Sinon FIGO tranche." : "L'argent reste bloqué. Écris au vendeur pour trouver une solution. Sinon FIGO tranche.";
-  if (o.status === "refunded") return `${o.close_reason ?? ""} ${seller ? "" : "L'argent revient sur ta carte sous 5 à 10 jours."}`.trim();
+  if (o.status === "refunded") return `${o.close_reason ?? ""} ${seller || o.is_test ? "" : "L'argent revient sur ta carte sous 5 à 10 jours."}`.trim();
   if (o.status === "released") return o.close_reason ?? "";
   if (o.status === "pending") return "Si tu viens de payer, recharge la page dans un instant.";
   return "Tu n'as pas été débité.";

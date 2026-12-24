@@ -1,24 +1,28 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { SLOW_DOWN, jsonError, member, readBody, tooMany } from "@/lib/api";
+import { canTest, isTestCode } from "@/lib/essai";
 import { startCheckout } from "@/lib/orders";
 import { MIN_PRICE } from "@/lib/pricing";
 import { paymentsOpen } from "@/lib/stripe";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 
+const code = z.string().trim().max(30).optional();
 const Body = z.union([
-  z.object({ listingId: z.string().uuid(), delivery: z.enum(["hand", "post"]) }).strict(),
-  z.object({ gigId: z.string().uuid(), workerId: z.string().uuid() }).strict(),
+  z.object({ listingId: z.string().uuid(), delivery: z.enum(["hand", "post"]), code }).strict(),
+  z.object({ gigId: z.string().uuid(), workerId: z.string().uuid(), code }).strict(),
 ]);
 
 /** Ouvre la page de paiement d'un objet ou d'un coup de main. Le prix vient toujours de la base, jamais du navigateur. */
 export async function POST(req: Request) {
   const { me, stop } = await member();
   if (stop) return stop;
-  if (!paymentsOpen()) return jsonError("Le paiement sur FIGO ouvre bientôt.", 503);
   if (tooMany(`pay:${me.id}`, 15, 3600)) return SLOW_DOWN();
   const body = await readBody(req, Body);
   if (!body) return jsonError("Demande invalide.");
+  const test = !!body.code && isTestCode(body.code) && canTest(me);
+  if (body.code && !test) return jsonError("Ce code n'est pas valable.");
+  if (!test && !paymentsOpen()) return jsonError("Le paiement sur FIGO ouvre bientôt.", 503);
 
   const active = async (id: string) => {
     const { data } = await db.from("users").select("is_banned, deleted_at").eq("id", id).maybeSingle();
@@ -33,7 +37,7 @@ export async function POST(req: Request) {
       if (l.delivery !== "both" && l.delivery !== body.delivery) return jsonError("Ce mode de remise n'est pas proposé.");
       const url = await startCheckout({
         type: "listing", referenceId: l.id, buyerId: me.id, buyerEmail: me.email, sellerId: l.seller_id, title: l.title,
-        price: Number(l.price), shipping: body.delivery === "post" ? Number(l.shipping_price) : 0, delivery: body.delivery, back: `/marketplace/${l.id}`,
+        price: Number(l.price), shipping: body.delivery === "post" ? Number(l.shipping_price) : 0, delivery: body.delivery, back: `/marketplace/${l.id}`, test,
       });
       return NextResponse.json({ url });
     }
@@ -43,7 +47,7 @@ export async function POST(req: Request) {
     if (!app || body.workerId === me.id || !(await active(body.workerId))) return jsonError("Cette personne n'est plus volontaire.", 409);
     const url = await startCheckout({
       type: "gig", referenceId: g.id, buyerId: me.id, buyerEmail: me.email, sellerId: body.workerId, title: g.title,
-      price: Number(g.reward_amount), shipping: 0, delivery: "service", back: `/gigs/${g.id}`,
+      price: Number(g.reward_amount), shipping: 0, delivery: "service", back: `/gigs/${g.id}`, test,
     });
     return NextResponse.json({ url });
   } catch (e) {
