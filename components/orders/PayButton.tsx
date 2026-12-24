@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CheckoutForm } from "@/components/orders/CheckoutForm";
 import { InfoTip } from "@/components/InfoTip";
 import { useToast } from "@/components/Toaster";
 import { call } from "@/lib/auth-client";
@@ -10,7 +11,7 @@ import { FEE_TEXT, totals } from "@/lib/pricing";
 type Mode = "hand" | "post";
 type Relay = { code: string; name: string; address: string; postal_code: string; city: string };
 
-/** Détail du prix et bouton qui ouvre la page de paiement sécurisée. */
+/** Détail du prix et bouton qui ouvre le paiement sécurisé dans la page. */
 export function PayButton({ target, price, shipping = 0, modes, open, testable = false, label = "Acheter", parcel = false, relayTest = false, relayReal = false }: {
   target: { listingId: string } | { gigId: string; workerId: string };
   price: number; shipping?: number; modes?: Mode[]; open: boolean; testable?: boolean; label?: string;
@@ -19,6 +20,7 @@ export function PayButton({ target, price, shipping = 0, modes, open, testable =
   const toast = useToast();
   const [mode, setMode] = useState<Mode>(modes?.[0] ?? "hand");
   const [busy, setBusy] = useState(false);
+  const [checkout, setCheckout] = useState<{ secret: string; order: string } | null>(null);
   const [code, setCode] = useState("");
   const coded = testable && code.trim() !== "";
   const byRelay = parcel && mode === "post";
@@ -27,13 +29,6 @@ export function PayButton({ target, price, shipping = 0, modes, open, testable =
   const [found, setFound] = useState<{ cp: string; list: Relay[] } | null>(null);
   const [relay, setRelay] = useState("");
   const t = totals(price, mode === "post" ? shipping : 0);
-
-  // Retour arrière depuis la page de paiement : le bouton redevient utilisable.
-  useEffect(() => {
-    const reset = () => setBusy(false);
-    window.addEventListener("pageshow", reset);
-    return () => window.removeEventListener("pageshow", reset);
-  }, []);
 
   // Les points relais d'essai et les vrais sont différents : on repart de zéro quand le code change.
   useEffect(() => { setFound(null); setRelay(""); }, [coded]);
@@ -48,12 +43,15 @@ export function PayButton({ target, price, shipping = 0, modes, open, testable =
 
   async function pay() {
     setBusy(true);
-    const { data, error } = await call<{ url: string }>("/api/paiements/commander", "POST", {
+    const { data, error } = await call<{ secret: string; order: string }>("/api/paiements/commander", "POST", {
       ...target, ...("listingId" in target ? { delivery: mode, ...(byRelay && found ? { relay: { code: relay, cp: found.cp } } : {}) } : {}), ...(coded ? { code: code.trim() } : {}),
     });
-    if (error || !data) { setBusy(false); return toast(error ?? "Paiement indisponible."); }
-    window.location.assign(data.url);
+    setBusy(false);
+    if (error || !data) return toast(error ?? "Paiement indisponible.");
+    setCheckout(data);
   }
+
+  if (checkout) return <CheckoutForm secret={checkout.secret} orderId={checkout.order} onClose={() => setCheckout(null)} />;
 
   return (
     <div className="card space-y-4">
@@ -97,7 +95,7 @@ export function PayButton({ target, price, shipping = 0, modes, open, testable =
           <div key={k} className="flex justify-between gap-4 text-ink-soft"><dt>{k}</dt><dd>{euros(v)}</dd></div>
         ))}
         <InfoTip label="À quoi sert la protection acheteur ?" title={<div className="flex flex-1 justify-between gap-4 text-ink-soft"><dt>Protection acheteur</dt><dd>{euros(t.fee)}</dd></div>}>
-          Ce sont les frais de FIGO : {FEE_TEXT}. Ils paient la page de paiement, la garde de ton argent et ton remboursement en cas de problème. Il n&apos;y a pas d&apos;autres frais, à part la livraison si tu la choisis.
+          Ce sont les frais de FIGO : {FEE_TEXT}. Ils paient le traitement du paiement, la garde de ton argent et ton remboursement en cas de problème. Il n&apos;y a pas d&apos;autres frais, à part la livraison si tu la choisis.
         </InfoTip>
         <div className="flex justify-between gap-4 border-t border-line pt-2 text-lg font-bold"><dt>Total</dt><dd>{euros(t.total)}</dd></div>
       </dl>

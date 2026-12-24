@@ -76,7 +76,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Le vendeur fixe son prix, de {euros(MIN_PRICE)} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi quand il expédie lui-même. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer. {TVA_MENTION}.</P>
         <P>Le vendeur paie à FIGO une commission de {SELLER_PERCENT} % du prix, retirée au moment du versement. Pour un objet à 20 €, il reçoit {euros(sellerNet(20))}. La même commission s&apos;applique aux coups de main. Elle n&apos;est pas prise sur les frais d&apos;envoi, et rien n&apos;est dû si la vente est annulée ou remboursée.</P>
         <P>Un acheteur ou un volontaire peut proposer un autre prix, et l&apos;autre personne peut accepter, refuser ou répondre par un autre montant. Un prix accepté vaut pour cette personne pendant {OFFER_HOURS} heures. L&apos;annonce reste ouverte aux autres jusqu&apos;au paiement.</P>
-        <P>Le paiement se fait par carte sur la page sécurisée de Stripe. Le vendeur donne mandat à FIGO d&apos;encaisser le prix pour son compte. L&apos;argent est bloqué jusqu&apos;à la fin de la commande. Payer ou demander à payer un objet en vente hors de FIGO est interdit et fait perdre toute protection.</P>
+        <P>Le paiement se fait par carte dans le formulaire sécurisé de Stripe, affiché dans FIGO. Le vendeur donne mandat à FIGO d&apos;encaisser le prix pour son compte. L&apos;argent est bloqué jusqu&apos;à la fin de la commande. Payer ou demander à payer un objet en vente hors de FIGO est interdit et fait perdre toute protection.</P>
         <H id="livraison">5. Remise, vérification et versement</H>
         <P>Le vendeur a {SHIP_DAYS} jours pour envoyer ou remettre l&apos;objet, ou pour rendre le service. Passé ce délai, l&apos;acheteur est remboursé en totalité et l&apos;annonce revient en ligne.</P>
         <P>Bordereau FIGO, pour les colis jusqu&apos;à 1 kg : l&apos;acheteur choisit un point Mondial Relay et paie {PARCELS.map((p) => euros(p.price)).join(" ou ")} selon le poids. FIGO fournit au vendeur un bordereau déjà payé, commandé chez Boxtal. Le vendeur déclare le bon poids et respecte la taille indiquée. Un supplément dû à une fausse déclaration peut lui être demandé.</P>
@@ -159,7 +159,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H>Tes droits</H>
         <P>Accès, rectification, effacement, limitation, opposition, portabilité, et directives sur tes données après ton décès. Réponse sous un mois. Dans tes paramètres, tu peux télécharger tes données et supprimer ton compte. Pour le reste, écris à : <E k="email" />. Tu peux aussi saisir la CNIL (cnil.fr).</P>
         <H>Cookies</H>
-        <P>Un seul usage : garder ta session ouverte, 30 jours au plus sans visite. Sur la page de paiement, Stripe utilise ses propres cookies pour la sécurité. Aucun cookie publicitaire ni de mesure d&apos;audience, donc aucun bandeau.</P>
+        <P>Un seul usage : garder ta session ouverte, 30 jours au plus sans visite. Quand tu paies ou ajoutes ton compte bancaire, Stripe utilise ses propres cookies pour la sécurité et la lutte contre la fraude. Aucun cookie publicitaire ni de mesure d&apos;audience, donc aucun bandeau.</P>
       </>
     ),
   },

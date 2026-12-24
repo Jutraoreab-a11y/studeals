@@ -5,7 +5,7 @@ import { euros } from "@/lib/format";
 import { notifyAdmins, notifyOrder } from "@/lib/notify";
 import { LabelRefused, cancelLabel, orderLabel, track, type Party, type Relay } from "@/lib/colis";
 import { CHECK_DAYS, PARCEL_CHECK_DAYS, PARCEL_LOST_DAYS, SHIP_DAYS, cents, sellerFee, totals } from "@/lib/pricing";
-import { appUrl, stripe } from "@/lib/stripe";
+import { stripe } from "@/lib/stripe";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import type { Order } from "@/types/database";
 
@@ -45,10 +45,10 @@ const reopen = (o: FullOrder) => o.type === "gig"
   ? db.from("gigs").update({ status: "open", worker_id: null }).eq("id", o.reference_id).eq("status", "in_progress")
   : db.from("listings").update({ status: "active" }).eq("id", o.reference_id).eq("status", "reserved");
 
-/** Crée la commande et la page de paiement Stripe (carte, Apple Pay, Google Pay). */
+/** Crée la commande et le formulaire de paiement Stripe affiché dans FIGO, aux couleurs du site. */
 export async function startCheckout(o: {
   type: "listing" | "gig"; referenceId: string; buyerId: string; buyerEmail: string | null; sellerId: string;
-  title: string; price: number; shipping: number; delivery: "hand" | "post" | "service"; back: string; test?: boolean;
+  title: string; price: number; shipping: number; delivery: "hand" | "post" | "service"; test?: boolean;
   offerId?: string | null; parcel?: number | null; relay?: Relay | null;
 }) {
   const t = totals(o.price, o.shipping);
@@ -74,13 +74,14 @@ export async function startCheckout(o: {
     metadata: { transaction_id: tx.id },
     payment_intent_data: { transfer_group: tx.id, metadata: { transaction_id: tx.id } },
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-    success_url: `${appUrl()}${orderHref(tx.id)}`,
-    cancel_url: `${appUrl()}${o.back}`,
+    ui_mode: "embedded_page",
+    redirect_on_completion: "never",
+    branding_settings: { display_name: "FIGO", background_color: "#1a1c38", button_color: "#ffe14d", border_style: "rounded" },
   } as Stripe.Checkout.SessionCreateParams, { idempotencyKey: `checkout-${tx.id}` });
   if (coupon && session.amount_total !== 0) throw new Error("la commande d'essai n'est pas à 0 €");
   const { error: saved } = await db.from("transactions").update({ stripe_session_id: session.id }).eq("id", tx.id);
-  if (saved || !session.url) throw new Error("page de paiement non créée");
-  return session.url;
+  if (saved || !session.client_secret) throw new Error("formulaire de paiement non créé");
+  return { secret: session.client_secret, order: tx.id as string };
 }
 
 /** Vérifie auprès de Stripe si la commande est payée. Appelé par le webhook, la page de retour et la tâche planifiée. */

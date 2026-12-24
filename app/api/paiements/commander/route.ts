@@ -16,7 +16,7 @@ const Body = z.union([
   z.object({ gigId: z.string().uuid(), workerId: z.string().uuid(), code }).strict(),
 ]);
 
-/** Ouvre la page de paiement d'un objet ou d'un coup de main. Le prix vient toujours de la base, jamais du navigateur. */
+/** Prépare le formulaire de paiement d'un objet ou d'un coup de main. Le prix vient toujours de la base, jamais du navigateur. */
 export async function POST(req: Request) {
   const { me, stop } = await member();
   if (stop) return stop;
@@ -50,12 +50,12 @@ export async function POST(req: Request) {
         if (!relay) return jsonError("Ce point relais n'est plus proposé. Choisis-en un autre.", 409);
       }
       const offer = await agreedOffer("listing_id", l.id, me.id);
-      const url = await startCheckout({
+      const checkout = await startCheckout({
         type: "listing", referenceId: l.id, buyerId: me.id, buyerEmail: me.email, sellerId: l.seller_id, title: l.title,
-        price: Number(offer?.amount ?? l.price), shipping: body.delivery === "post" ? shippingOf(l) : 0, delivery: body.delivery, back: `/marketplace/${l.id}`, test,
+        price: Number(offer?.amount ?? l.price), shipping: body.delivery === "post" ? shippingOf(l) : 0, delivery: body.delivery, test,
         offerId: offer?.id, parcel, relay,
       });
-      return NextResponse.json({ url });
+      return NextResponse.json(checkout);
     }
     const { data: g } = await db.from("gigs").select("id, requester_id, title, reward_amount, status").eq("id", body.gigId).eq("requester_id", me.id).maybeSingle();
     if (!g || g.status !== "open") return jsonError("Cette demande n'est plus ouverte.", 409);
@@ -63,11 +63,11 @@ export async function POST(req: Request) {
     if (!app || body.workerId === me.id || !(await active(body.workerId))) return jsonError("Cette personne n'est plus volontaire.", 409);
     if (!(await both(body.workerId))) return CLOSED();
     const offer = await agreedOffer("gig_id", g.id, body.workerId);
-    const url = await startCheckout({
+    const checkout = await startCheckout({
       type: "gig", referenceId: g.id, buyerId: me.id, buyerEmail: me.email, sellerId: body.workerId, title: g.title,
-      price: Number(offer?.amount ?? g.reward_amount), shipping: 0, delivery: "service", back: `/gigs/${g.id}`, test, offerId: offer?.id,
+      price: Number(offer?.amount ?? g.reward_amount), shipping: 0, delivery: "service", test, offerId: offer?.id,
     });
-    return NextResponse.json({ url });
+    return NextResponse.json(checkout);
   } catch (e) {
     console.error("[paiement]", (e as Error).message);
     return jsonError("Paiement indisponible pour le moment. Tu n'as pas été débité.", 502);

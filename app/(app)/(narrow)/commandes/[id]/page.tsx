@@ -22,7 +22,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const seller = o.seller_id === me.id;
   if (seller && !o.held_at) notFound(); // un achat commencé mais non payé ne regarde pas le vendeur
   if (o.status === "pending") {
-    // Retour de la page de paiement : on vérifie tout de suite, sans attendre le message de Stripe.
+    // Retour du paiement : on vérifie tout de suite, sans attendre le message de Stripe.
     await settle(id).catch((e) => console.error("[retour paiement]", id, e.message));
     o = (await loadOrder(id))!;
   }
