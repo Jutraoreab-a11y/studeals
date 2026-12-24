@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { anyLabels } from "@/lib/colis";
 import { ListingForm } from "@/components/ListingForm";
 import { isId } from "@/lib/listings";
 import { createClient, requireProfile } from "@/lib/supabase/server";
@@ -15,7 +16,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="font-display text-4xl font-extrabold">Modifier mon annonce</h1>
-      <ListingForm listing={data as Listing} />
+      <ListingForm labels={anyLabels()} listing={data as Listing} />
     </div>
   );
 }

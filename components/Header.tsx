@@ -4,13 +4,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { logout } from "@/lib/auth-client";
-import { CATEGORIES } from "@/lib/listings";
+import { CATEGORIES, norm } from "@/lib/listings";
 import type { HeaderUser } from "@/lib/profile";
 
 const NAV = [["/marketplace", "Trouvailles"], ["/gigs", "Coups de main"], ["/nightlife", "Ce soir"]] as const;
 
 export function Header({ user }: { user: HeaderUser }) {
   const [menu, setMenu] = useState<"cat" | "account" | null>(null);
+  const [find, setFind] = useState("");
   const [leaving, setLeaving] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -26,7 +27,7 @@ export function Header({ user }: { user: HeaderUser }) {
   }, [menu]);
 
   const close = () => setMenu(null);
-  const toggle = (m: "cat" | "account") => setMenu(menu === m ? null : m);
+  const toggle = (m: "cat" | "account") => { setFind(""); setMenu(menu === m ? null : m); };
   const item = "flex min-h-11 w-full items-center rounded-xl px-3.5 py-2.5 text-left font-semibold hover:bg-paper";
   const panel = "absolute top-full rounded-2xl border-2 border-line bg-white p-2 shadow-2xl";
 
@@ -62,8 +63,9 @@ export function Header({ user }: { user: HeaderUser }) {
 
         {menu === "cat" && (
           <nav aria-label="Catégories" className={`${panel} inset-x-4 grid max-h-[70dvh] grid-cols-1 overflow-auto sm:grid-cols-2 md:inset-x-8 md:grid-cols-3 lg:grid-cols-4`}>
+            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Chercher une catégorie" aria-label="Chercher une catégorie" autoComplete="off" className="field col-span-full mb-1" />
             <Link href="/marketplace" onClick={close} className={item}>Toutes les annonces</Link>
-            {CATEGORIES.map((c) => (
+            {CATEGORIES.filter((c) => norm(c).includes(norm(find.trim()))).map((c) => (
               <Link key={c} href={`/marketplace?cat=${encodeURIComponent(c)}`} prefetch={false} onClick={close} className={item}>{c}</Link>
             ))}
           </nav>

@@ -1,23 +1,23 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CategoryInput } from "@/components/CategoryInput";
 import { CityInput } from "@/components/CityInput";
+import { InfoTip } from "@/components/InfoTip";
 import { useToast } from "@/components/Toaster";
 import { call, sendPhoto } from "@/lib/auth-client";
-import { CATEGORIES, DELIVERY, MAX_PHOTOS, ROOM_CATEGORY } from "@/lib/listings";
-import { MAX_PRICE, MAX_SHIPPING, MIN_PRICE } from "@/lib/pricing";
+import { euros } from "@/lib/format";
+import { CATEGORIES, DELIVERY, MAX_PHOTOS, ROOM_CATEGORY, norm } from "@/lib/listings";
+import { MAX_PRICE, MAX_SHIPPING, MIN_PRICE, PARCELS, SELLER_PERCENT, sellerFee, sellerNet } from "@/lib/pricing";
 import type { Listing } from "@/types/database";
 
-const OWN = "__autre__";
-
-export function ListingForm({ city: homeCity = "", listing }: { city?: string; listing?: Listing }) {
+export function ListingForm({ city: homeCity = "", listing, labels }: { city?: string; listing?: Listing; labels: boolean }) {
   const router = useRouter();
   const toast = useToast();
-  const isListed = !listing || (CATEGORIES as readonly string[]).includes(listing.subcategory);
   const [images, setImages] = useState<string[]>(listing?.images ?? []);
   const [title, setTitle] = useState(listing?.title ?? "");
-  const [choice, setChoice] = useState(listing ? (isListed ? listing.subcategory : OWN) : "");
-  const [own, setOwn] = useState(isListed ? "" : listing!.subcategory);
+  const [typedCategory, setCategory] = useState(listing?.subcategory ?? "");
+  const [parcel, setParcel] = useState<number | null>(listing ? listing.parcel_g : labels ? PARCELS[0].g : null);
   const [price, setPrice] = useState(listing ? String(Number(listing.price)).replace(".", ",") : "");
   const [city, setCity] = useState(listing?.city ?? homeCity);
   const [delivery, setDelivery] = useState<Listing["delivery"]>(listing?.delivery ?? "hand");
@@ -28,7 +28,8 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const category = choice === OWN ? own.trim() : choice;
+  const category = CATEGORIES.find((c) => norm(c) === norm(typedCategory.trim())) ?? typedCategory.trim();
+  const typedPrice = Number(price.replace(/\s/g, "").replace(",", "."));
   const isRoom = category === ROOM_CATEGORY;
   const byPost = !isRoom && delivery !== "hand";
 
@@ -53,14 +54,14 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
     if (category.length < 2) return setError("Choisis une catégorie, ou écris la tienne.");
     if (price.trim() === "" || !Number.isFinite(amount) || amount < 0 || amount > 100000) return setError("Indique un prix. Mets 0 si tu donnes.");
     if (!isRoom && amount > 0 && (amount < MIN_PRICE || amount > MAX_PRICE)) return setError(`Sur FIGO, le prix va de ${MIN_PRICE} à ${MAX_PRICE} €. Mets 0 si tu donnes.`);
-    const port = byPost ? Number(shipping.replace(",", ".") || 0) : 0;
+    const port = byPost && !parcel ? Number(shipping.replace(",", ".") || 0) : 0;
     if (!Number.isFinite(port) || port > MAX_SHIPPING) return setError(`Les frais d'envoi vont de 0 à ${MAX_SHIPPING} €.`);
     if (city.trim().length < 2) return setError("Indique la ville où se trouve l'annonce.");
     setBusy(true);
     setError(null);
     const { data, error } = await call(listing ? `/api/listings/${listing.id}` : "/api/listings", listing ? "PATCH" : "POST", {
       title: title.trim(), description: description.trim(), price: amount, category, city: city.trim(),
-      delivery: isRoom ? "hand" : delivery, shipping_price: port, is_urgent: urgent, images,
+      delivery: isRoom ? "hand" : delivery, shipping_price: port, parcel_g: byPost && amount > 0 ? parcel : null, is_urgent: urgent, images,
     });
     if (error) { setBusy(false); return setError(error); }
     toast(listing ? "Annonce modifiée." : "Ton annonce est en ligne.");
@@ -96,14 +97,8 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
       </label>
 
       <div>
-        <label className="block font-semibold">Catégorie
-          <select value={choice} onChange={(e) => setChoice(e.target.value)} className="field mt-1.5">
-            <option value="" disabled>Choisir dans la liste</option>
-            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-            <option value={OWN}>Écrire ma catégorie…</option>
-          </select>
-        </label>
-        {choice === OWN && <input autoFocus value={own} onChange={(e) => setOwn(e.target.value)} maxLength={40} placeholder="Ta catégorie" aria-label="Ta catégorie" className="field mt-2.5" />}
+        <p className="mb-1.5 font-semibold">Catégorie</p>
+        <CategoryInput value={typedCategory} onChange={setCategory} />
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -125,12 +120,29 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
               </label>
             ))}
           </div>
-          {byPost && (
+          {byPost && labels && (
+            <div className="mt-4">
+              <p className="font-semibold">Poids du colis emballé</p>
+              <div className="mt-2 grid gap-2.5 sm:grid-cols-3">
+                {[...PARCELS, null].map((p) => (
+                  <label key={p?.g ?? 0} className={`flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 p-3 text-center font-semibold focus-within:outline-3 focus-within:outline-sticker ${parcel === (p?.g ?? null) ? "border-sticker bg-sticker" : "border-line bg-white"}`}>
+                    <input type="radio" name="parcel" checked={parcel === (p?.g ?? null)} onChange={() => setParcel(p?.g ?? null)} className="sr-only" />
+                    {p ? p.label : "Plus de 1 kg"}<span className="text-sm font-normal">{p ? `${euros(p.price)}, payés par l'acheteur` : "Je m'occupe de l'envoi"}</span>
+                  </label>
+                ))}
+              </div>
+              {parcel && <p className="mt-2 text-sm text-ink-soft">FIGO te donne un bordereau déjà payé : tu l&apos;imprimes, tu le colles et tu déposes le colis dans un point Mondial Relay. Taille maximale : {PARCELS.find((p) => p.g === parcel)?.box.join(" × ")} cm.</p>}
+            </div>
+          )}
+          {byPost && !parcel && (
             <label className="mt-4 block font-semibold">Frais d&apos;envoi (€) <span className="font-normal text-ink-soft">(payés par l&apos;acheteur, 0 si tu les offres)</span>
               <input inputMode="decimal" value={shipping} onChange={(e) => setShipping(e.target.value.replace(/[^\d.,]/g, ""))} maxLength={5} placeholder="0" className="field mt-1.5" />
             </label>
           )}
-          <p className="mt-2 text-sm text-ink-soft">L&apos;acheteur paie sur FIGO. L&apos;argent est bloqué, puis versé sur ton compte quand il confirme. Tu reçois tout ton prix : la protection est payée par l&apos;acheteur.</p>
+          <p className="mt-2 text-sm text-ink-soft">L&apos;acheteur paie sur FIGO. L&apos;argent est bloqué, puis versé sur ton compte quand il confirme. </p>
+          {typedPrice >= MIN_PRICE && typedPrice <= MAX_PRICE && (
+            <p className="mt-3 rounded-2xl border-2 border-line p-3">Tu reçois <b>{euros(sellerNet(typedPrice))}</b> <span className="text-ink-soft">({euros(typedPrice)} moins {SELLER_PERCENT} % de commission FIGO, soit {euros(sellerFee(typedPrice))}){byPost && !parcel ? ", plus tes frais d'envoi" : ""}</span></p>
+          )}
         </fieldset>
       )}
 
@@ -138,10 +150,12 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
         <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={5} maxLength={3000} placeholder="État, dimensions, raison de la vente" className="field mt-1.5" />
       </label>
 
-      <label className="flex cursor-pointer items-center gap-3">
+      <InfoTip label="Que veut dire « À liquider » ?" title={<label className="flex cursor-pointer items-center gap-3">
         <input type="checkbox" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} className="h-6 w-6 shrink-0 accent-[#ffe14d]" />
         <span><b>À liquider</b> : je dois m&apos;en séparer vite</span>
-      </label>
+      </label>}>
+        Tu vends vite, souvent à petit prix, par exemple avant un déménagement. Ton annonce porte une étiquette rose « À liquider ». Ce n&apos;est pas un don : pour donner, mets 0 € comme prix.
+      </InfoTip>
 
       {error && <p role="alert" className="rounded-2xl border-2 border-signal p-4">{error}</p>}
       <button disabled={busy || sending > 0} className="btn btn-main w-full text-lg">

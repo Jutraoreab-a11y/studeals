@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { SLOW_DOWN, jsonError, member, tooMany } from "@/lib/api";
-import { appUrl, paymentsOpen, stripe } from "@/lib/stripe";
+import { appUrl, canPay, stripe } from "@/lib/stripe";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 
 /** Compte bancaire du vendeur : l'identité et l'IBAN sont saisis chez Stripe, FIGO ne les voit pas. */
 export async function POST() {
   const { me, stop } = await member();
   if (stop) return stop;
-  if (!paymentsOpen()) return jsonError("Les versements ouvrent bientôt.", 503);
+  if (!canPay(me)) return jsonError("Les versements ouvrent bientôt.", 503);
   if (tooMany(`compte:${me.id}`, 10, 3600)) return SLOW_DOWN();
   try {
     let account = me.stripe_account_id;

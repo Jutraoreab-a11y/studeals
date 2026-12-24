@@ -7,7 +7,9 @@ Responsable : Maison Entrepreneuriale, entreprise individuelle, SIREN 106 031 30
 | Comptes | email, prénom, ville, photo, empreinte du mot de passe | contrat | Hetzner (UE), Google (connexion, envoi d'emails) | durée du compte |
 | Annonces, alertes, messages | textes, photos, échanges | contrat | membres concernés | jusqu'à suppression ; messages anonymisés |
 | Commandes | objet, montants, dates, suivi | contrat, obligation comptable | Stripe, l'autre partie | 10 ans |
-| Livraison | nom, adresse postale | contrat | vendeur de la commande | 6 mois après la fin (effacement automatique) |
+| Livraison | nom, adresse postale, téléphone (point relais) | contrat | vendeur de la commande, ou Boxtal et Mondial Relay avec un bordereau FIGO | 6 mois après la fin (effacement automatique) |
+| Bordereau | adresse et téléphone du vendeur, non conservés par FIGO | contrat | Boxtal, Mondial Relay | politique du transporteur |
+| Prix proposés | montant, membres | contrat | les deux membres | suppression de l'annonce ou du compte |
 | Versements | identité, IBAN (chez Stripe seulement) | obligation légale | Stripe | politique de Stripe |
 | Fiscalité DAC7 | identité, adresse, numéro fiscal, totaux | obligation légale | DGFiP | 10 ans |
 | Litiges et signalements | motifs, décisions | obligation légale, contrat | équipe FIGO | traitement et recours |

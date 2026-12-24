@@ -11,7 +11,7 @@ const REASONS: Record<Order["delivery"], [string, string][]> = {
   service: [["mission_not_done", "Le service n'a pas été rendu"], ["other", "Autre"]],
 };
 
-export function OrderActions({ id, delivery, seller, sent, disputed }: { id: string; delivery: Order["delivery"]; seller: boolean; sent: boolean; disputed: boolean }) {
+export function OrderActions({ id, delivery, parcel, ready, seller, sent, disputed }: { id: string; parcel: boolean; ready: boolean; delivery: Order["delivery"]; seller: boolean; sent: boolean; disputed: boolean }) {
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -30,15 +30,15 @@ export function OrderActions({ id, delivery, seller, sent, disputed }: { id: str
 
   if (seller) return (
     <div className="card space-y-3">
-      {!sent && !disputed && <>
-        {delivery === "post" && (
+      {!sent && !disputed && (!parcel || ready) && <>
+        {delivery === "post" && !parcel && (
           <label className="block font-semibold">Numéro de suivi
             <input value={tracking} onChange={(e) => setTracking(e.target.value)} maxLength={60} placeholder="Sur ta preuve de dépôt" className="field mt-1.5" />
           </label>
         )}
-        <button disabled={busy || (delivery === "post" && !tracking.trim())} className="btn btn-main w-full"
-          onClick={() => run({ action: "sent", ...(delivery === "post" ? { tracking: tracking.trim() } : {}) }, "C'est noté, l'acheteur est prévenu.")}>
-          {delivery === "post" ? "J'ai envoyé le colis" : delivery === "hand" ? "J'ai remis l'objet" : "J'ai terminé"}
+        <button disabled={busy || (delivery === "post" && !parcel && !tracking.trim())} className="btn btn-main w-full"
+          onClick={() => run({ action: "sent", ...(delivery === "post" && !parcel ? { tracking: tracking.trim() } : {}) }, "C'est noté, l'acheteur est prévenu.")}>
+          {delivery === "post" ? parcel ? "J'ai déposé le colis" : "J'ai envoyé le colis" : delivery === "hand" ? "J'ai remis l'objet" : "J'ai terminé"}
         </button>
       </>}
       <button disabled={busy} onClick={() => (ask === "cancel" ? run({ action: "cancel" }, "Vente annulée, l'acheteur est remboursé.") : setAsk("cancel"))} className="btn btn-line w-full text-signal">

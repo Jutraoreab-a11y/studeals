@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
+import { OfferBox } from "@/components/OfferBox";
 import { PayButton } from "@/components/orders/PayButton";
 import { ReportButton } from "@/components/ReportButton";
 import { euros, gigCategoryLabel, timeAgo } from "@/lib/format";
 import { isId } from "@/lib/listings";
 import { canTest } from "@/lib/essai";
-import { paymentsOpen } from "@/lib/stripe";
+import { isAgreed, isPayTester } from "@/lib/offers";
+import { SELLER_PERCENT, sellerNet } from "@/lib/pricing";
+import { canPay, paymentsOpen } from "@/lib/stripe";
 import { createClient, requireProfile } from "@/lib/supabase/server";
-import type { Gig } from "@/types/database";
+import type { Gig, Offer } from "@/types/database";
 import { ApplyButton } from "./ApplyButton";
 import { GigAction } from "./GigActions";
 
@@ -33,6 +36,11 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
 
   const { data: order } = ["in_progress", "completed"].includes(gig.status) && (mine || gig.worker_id === me.id)
     ? await supabase.from("transactions").select("id").eq("reference_id", gig.id).in("status", ["held", "disputed", "released"]).order("created_at", { ascending: false }).limit(1).maybeSingle() : { data: null };
+
+  const { data: talks } = gig.status === "open" ? await supabase.from("offers").select("*").eq("gig_id", gig.id) : { data: null };
+  const offerOf = (pid: string) => ((talks ?? []) as Offer[]).find((o) => o.member_id === pid) ?? null;
+  const priceFor = (pid: string) => { const o = offerOf(pid); return isAgreed(o) ? Number(o!.amount) : Number(gig.reward_amount); };
+  const testers = mine && canPay(me) && !paymentsOpen() ? new Set((await Promise.all((apps ?? []).map(async (a) => ((await isPayTester(a.worker_id)) ? (a.worker_id as string) : "")))).filter(Boolean)) : null;
 
   return (
     <article className="mx-auto max-w-2xl space-y-6">
@@ -60,8 +68,9 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
               <div key={a.worker_id} className="card space-y-3">
                 <p className="flex items-center gap-3 font-semibold"><Avatar name={nameOf(a.worker_id)} url={person(a.worker_id)?.avatar_url ?? null} />{nameOf(a.worker_id)}</p>
                 {a.note && <p className="break-words">{a.note}</p>}
+                {offerOf(a.worker_id) && <OfferBox key={offerOf(a.worker_id)!.updated_at} me={me.id} offer={offerOf(a.worker_id)} agreed={isAgreed(offerOf(a.worker_id))} paysMe who={nameOf(a.worker_id)} />}
                 <Link href={`/messages/${a.worker_id}?gig=${gig.id}`} className="btn btn-line w-full">Écrire</Link>
-                <PayButton target={{ gigId: gig.id, workerId: a.worker_id }} price={Number(gig.reward_amount)} open={paymentsOpen()} testable={canTest(me)} label="Choisir" />
+                <PayButton target={{ gigId: gig.id, workerId: a.worker_id }} price={priceFor(a.worker_id)} open={canPay(me) && (!testers || testers.has(a.worker_id))} testable={canTest(me)} label="Choisir" />
               </div>
             ))}
             <GigAction gigId={gig.id} body={{ action: "cancel" }} label="Annuler ma demande" confirm="Oui, annuler" done="Demande annulée." />
@@ -72,6 +81,10 @@ export default async function GigPage({ params }: { params: Promise<{ id: string
           <p className="flex items-center gap-3"><Avatar name={nameOf(gig.requester_id)} url={person(gig.requester_id)?.avatar_url ?? null} />Demandé par <b>{nameOf(gig.requester_id)}</b></p>
           {gig.status === "open" ? <ApplyButton gigId={gig.id} userId={me.id} applied={!!apps?.some((a) => a.worker_id === me.id)} />
             : <p className="card font-semibold">{gig.status === "cancelled" ? "Cette demande a été annulée." : gig.worker_id === me.id ? "Tu as été choisi pour cette demande." : "Cette demande a déjà trouvé quelqu'un."}</p>}
+          {gig.status === "open" && <>
+            <p className="text-sm text-ink-soft">Tu recevrais {euros(sellerNet(priceFor(me.id)))}, après {SELLER_PERCENT} % de commission FIGO.</p>
+            <OfferBox key={offerOf(me.id)?.updated_at ?? "0"} me={me.id} offer={offerOf(me.id)} agreed={isAgreed(offerOf(me.id))} target={{ gigId: gig.id }} paysMe={false} who={nameOf(gig.requester_id)} />
+          </>}
           {order && <Link href={`/commandes/${order.id}`} className="btn btn-main w-full">Voir la commande</Link>}
           <Link href={`/messages/${gig.requester_id}?gig=${gig.id}`} className="btn btn-line w-full">Écrire à cette personne</Link>
           <ReportButton targetType="gig" targetId={gig.id} label="Signaler la demande" />

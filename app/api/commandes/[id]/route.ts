@@ -25,7 +25,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   let done = false;
   try {
     if (body.action === "sent") {
-      if (o.delivery === "post" && !body.tracking) return jsonError("Indique le numéro de suivi du colis.");
+      if (o.parcel_g && !o.label_id) return jsonError("Crée d'abord ton bordereau.");
+      if (o.delivery === "post" && !o.parcel_g && !body.tracking) return jsonError("Indique le numéro de suivi du colis.");
       done = await markSent(o.id, body.tracking || null);
     } else if (body.action === "cancel") done = await refund(o.id, ["held", "disputed"], "Le vendeur a annulé.");
     else if (body.action === "confirm") done = await release(o.id, ["held", "disputed"], "Confirmé par l'acheteur.");

@@ -5,29 +5,29 @@ import { euros } from "@/lib/format";
 import { stateLabel } from "@/lib/order-text";
 import { refreshSeller } from "@/lib/orders";
 import { totals } from "@/lib/pricing";
-import { paymentsOpen } from "@/lib/stripe";
+import { canPay } from "@/lib/stripe";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createClient, requireProfile } from "@/lib/supabase/server";
 import type { Order } from "@/types/database";
 
 export const metadata = { title: "Achats et ventes | FIGO" };
-const COLS = "id, type, reference_id, buyer_id, seller_id, amount, platform_fee, shipping, delivery, title, status, is_test, ship_address, tracking, created_at, held_at, shipped_at, released_at, closed_at, close_reason";
+const COLS = "id, type, reference_id, buyer_id, seller_id, amount, platform_fee, seller_fee, seller_total, parcel_g, relay, delivered_at, shipping, delivery, title, status, is_test, ship_address, tracking, created_at, held_at, shipped_at, released_at, closed_at, close_reason";
 
 export default async function OrdersPage() {
   const me = await requireProfile();
   const supabase = await createClient();
-  const open = paymentsOpen();
+  const open = canPay(me);
   let bank = { ready: me.payouts_enabled, started: !!me.stripe_account_id };
   if (open && me.stripe_account_id && !me.payouts_enabled) bank = await refreshSeller(me.id, me.stripe_account_id).catch(() => bank);
 
   const [{ data: bought }, { data: sold }, { data: waiting }, { data: year }, { data: tax }] = await Promise.all([
     supabase.from("transactions").select(COLS).eq("buyer_id", me.id).not("status", "in", "(pending,failed)").order("created_at", { ascending: false }).limit(100),
     supabase.from("transactions").select(COLS).eq("seller_id", me.id).not("held_at", "is", null).order("created_at", { ascending: false }).limit(100),
-    supabaseAdmin.from("transactions").select("amount, shipping").eq("seller_id", me.id).eq("status", "released").is("stripe_transfer_id", null),
+    supabaseAdmin.from("transactions").select("seller_total").eq("seller_id", me.id).eq("status", "released").is("stripe_transfer_id", null),
     supabaseAdmin.rpc("sales_year", { p_year: new Date().getFullYear(), p_seller: me.id }),
     supabaseAdmin.from("seller_tax_info").select("user_id").eq("user_id", me.id).maybeSingle(),
   ]);
-  const due = (waiting ?? []).reduce((n, t) => n + Number(t.amount) + Number(t.shipping), 0);
+  const due = (waiting ?? []).reduce((n, t) => n + Number(t.seller_total), 0);
   const y = year?.[0];
   const near = !!y && (y.reportable || y.goods_count >= 20 || Number(y.goods_amount) >= 1500);
 
@@ -37,7 +37,7 @@ export default async function OrdersPage() {
         <li key={o.id}>
           <Link href={`/commandes/${o.id}`} className="flex min-h-14 items-center justify-between gap-4 p-4">
             <span className="min-w-0"><b className="block truncate">{o.title}</b><span className="text-sm text-ink-soft">{o.is_test && "Essai, "}{stateLabel(o)}</span></span>
-            <span className="font-display shrink-0 text-xl font-bold">{euros(o.is_test ? 0 : seller ? Number(o.amount) + Number(o.shipping) : totals(o.amount, o.shipping).total)}</span>
+            <span className="font-display shrink-0 text-xl font-bold">{euros(o.is_test ? 0 : seller ? Number(o.seller_total) : totals(o.amount, o.shipping).total)}</span>
           </Link>
         </li>
       ))}

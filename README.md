@@ -9,7 +9,9 @@ Petites annonces entre étudiants, éditées par Maison Entrepreneuriale. Next.j
 Un push sur `main` met le site en ligne. Appliquer les nouvelles migrations avant.
 
 ## Paiement
-- L'acheteur paie le prix, l'envoi et la protection (5 % + 0,70 €, voir `lib/pricing.ts`). FIGO garde la protection, le vendeur reçoit le reste.
+- L'acheteur paie le prix, l'envoi et la protection (5 % + 0,70 €, voir `lib/pricing.ts`). FIGO garde la protection et 10 % du prix, le vendeur reçoit le reste (`seller_total`).
+- Avant l'ouverture au public, seuls les comptes `users.pay_test` paient pour de vrai, entre eux.
+- Bordereaux Mondial Relay par Boxtal (`lib/colis.ts`) : `BOXTAL_KEY` et `BOXTAL_SECRET` pour les vraies commandes, `BOXTAL_TEST_KEY` et `BOXTAL_TEST_SECRET` pour TEST100. Sans clé, l'option est cachée.
 - L'argent reste chez Stripe jusqu'à la confirmation de l'acheteur ou la fin du délai, puis part au vendeur (`lib/orders.ts`).
 - États : `pending`, `held`, `released`, `refunded`, `disputed`, `failed`. La tâche `/api/cron/commandes` gère délais, rappels et reprises toutes les 30 minutes.
 

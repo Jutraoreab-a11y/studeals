@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 
 const STEPS = [
   { title: "Tu publies", text: "Une photo, un prix, une catégorie et la ville où se trouve l'objet." },
-  { title: "Vous vous écrivez", text: "La personne intéressée t'envoie un message. Vous choisissez : main propre ou La Poste." },
+  { title: "Vous vous écrivez", text: "La personne intéressée t'envoie un message. Vous choisissez : main propre ou colis." },
   { title: "Le paiement est protégé", text: "L'acheteur paie sur FIGO et l'argent reste bloqué. Quand il a reçu et vérifié l'objet, le vendeur est payé, sans rien perdre sur son prix." },
 ];
 
@@ -34,7 +34,7 @@ export default function Home() {
               <span className="block h-4 w-4 rounded-full bg-paper" />
               <p className="font-display mt-10 text-4xl font-extrabold leading-none">Exemple d&apos;annonce</p>
               <dl className="mt-6 space-y-2.5 font-semibold">
-                {[["Quoi", "Micro-ondes"], ["Où", "Ta ville"], ["Remise", "Main propre ou La Poste"], ["Paiement", "Bloqué jusqu'à réception"]].map(([k, v]) => (
+                {[["Quoi", "Micro-ondes"], ["Où", "Ta ville"], ["Remise", "Main propre ou colis"], ["Paiement", "Bloqué jusqu'à réception"]].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-t-2 border-night/15 pt-2.5"><dt className="opacity-70">{k}</dt><dd className="text-right">{v}</dd></div>
                 ))}
               </dl>

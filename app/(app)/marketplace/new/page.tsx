@@ -1,3 +1,4 @@
+import { anyLabels } from "@/lib/colis";
 import { ListingForm } from "@/components/ListingForm";
 import { requireProfile } from "@/lib/supabase/server";
 
@@ -8,7 +9,7 @@ export default async function NewListingPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="font-display text-4xl font-extrabold">Publier une annonce</h1>
-      <ListingForm city={me.city ?? ""} />
+      <ListingForm labels={anyLabels()} city={me.city ?? ""} />
     </div>
   );
 }

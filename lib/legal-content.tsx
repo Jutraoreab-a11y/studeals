@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { EDITEUR, TVA_MENTION } from "@/lib/editeur";
-import { CHECK_DAYS, FEE_TEXT, MAX_PRICE, MIN_PRICE, SHIP_DAYS, totals } from "@/lib/pricing";
+import { CHECK_DAYS, FEE_TEXT, MAX_PRICE, MIN_PRICE, OFFER_HOURS, PARCEL_CHECK_DAYS, PARCEL_LOST_DAYS, PARCELS, SELLER_PERCENT, SHIP_DAYS, sellerNet, totals } from "@/lib/pricing";
 import { euros } from "@/lib/format";
 
 /*
@@ -24,7 +24,9 @@ const DATA: [string, string, string, string][] = [
   ["« J'y vais » et « J'y suis »", "Total affiché par endroit et point jaune sur la carte, jamais ton nom", "Consentement", "Jusqu'à 6 h du matin pour « J'y vais », trois heures pour « J'y suis »"],
   ["Position, si tu l'actives", "Point jaune sans nom sur la carte ; arrondie à environ 200 m sur ton appareil avant l'envoi", "Consentement", "Une heure, ou dès que tu retires ton point"],
   ["Commandes : objet, prix, dates, numéro de suivi", "Paiement, versement, remboursement et litiges", "Contrat", "Dix ans, durée légale des pièces comptables"],
-  ["Nom et adresse de livraison", "Envoi par La Poste ; visibles par le vendeur pendant la commande", "Contrat", "Six mois après la fin de la commande"],
+  ["Nom et adresse de livraison, téléphone pour un point relais", "Envoi du colis ; visibles par le vendeur s'il expédie lui-même, sinon transmis au transporteur seulement", "Contrat", "Six mois après la fin de la commande"],
+  ["Adresse et téléphone du vendeur, pour un bordereau", "Transmis au transporteur ; FIGO ne les garde pas", "Contrat", "Selon le transporteur"],
+  ["Prix proposés", "Discussion du prix entre deux membres", "Contrat", "Jusqu'à la suppression de l'annonce ou du compte"],
   ["Identité et compte bancaire du vendeur", "Versement ; saisis et gardés par Stripe, FIGO n'y a pas accès", "Obligation légale", "Selon la politique de Stripe"],
   ["Informations fiscales des vendeurs réguliers", "Déclaration aux impôts (directive DAC7)", "Obligation légale", "Dix ans"],
   ["Signalements", "Modération", "Obligation légale", "Le temps du traitement et des recours"],
@@ -71,13 +73,15 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H id="particuliers">3. Ventes entre particuliers</H>
         <P>Le droit de rétractation et la garantie légale de conformité ne s&apos;appliquent pas entre particuliers. La garantie des vices cachés du Code civil reste applicable.</P>
         <H id="paiement">4. Prix, paiement et protection acheteur</H>
-        <P>Le vendeur fixe son prix, de {euros(MIN_PRICE)} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer. {TVA_MENTION}.</P>
-        <P>Le vendeur reçoit tout son prix et les frais d&apos;envoi. FIGO ne lui prend rien.</P>
+        <P>Le vendeur fixe son prix, de {euros(MIN_PRICE)} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi quand il expédie lui-même. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer. {TVA_MENTION}.</P>
+        <P>Le vendeur paie à FIGO une commission de {SELLER_PERCENT} % du prix, retirée au moment du versement. Pour un objet à 20 €, il reçoit {euros(sellerNet(20))}. La même commission s&apos;applique aux coups de main. Elle n&apos;est pas prise sur les frais d&apos;envoi, et rien n&apos;est dû si la vente est annulée ou remboursée.</P>
+        <P>Un acheteur ou un volontaire peut proposer un autre prix, et l&apos;autre personne peut accepter, refuser ou répondre par un autre montant. Un prix accepté vaut pour cette personne pendant {OFFER_HOURS} heures. L&apos;annonce reste ouverte aux autres jusqu&apos;au paiement.</P>
         <P>Le paiement se fait par carte sur la page sécurisée de Stripe. Le vendeur donne mandat à FIGO d&apos;encaisser le prix pour son compte. L&apos;argent est bloqué jusqu&apos;à la fin de la commande. Payer ou demander à payer un objet en vente hors de FIGO est interdit et fait perdre toute protection.</P>
         <H id="livraison">5. Remise, vérification et versement</H>
         <P>Le vendeur a {SHIP_DAYS} jours pour envoyer ou remettre l&apos;objet, ou pour rendre le service. Passé ce délai, l&apos;acheteur est remboursé en totalité et l&apos;annonce revient en ligne.</P>
-        <P>Par La Poste, le vendeur choisit un envoi avec suivi et indique le numéro. Il répond de l&apos;objet jusqu&apos;à sa réception. En main propre, l&apos;acheteur vérifie l&apos;objet sur place et confirme avant de repartir.</P>
-        <P>L&apos;acheteur confirme que tout va bien, ou signale un problème. Sans réponse, la commande se termine et le vendeur est payé : {CHECK_DAYS.hand} jours après la remise déclarée ou la fin du service, {CHECK_DAYS.post} jours après l&apos;envoi.</P>
+        <P>Bordereau FIGO, pour les colis jusqu&apos;à 1 kg : l&apos;acheteur choisit un point Mondial Relay et paie {PARCELS.map((p) => euros(p.price)).join(" ou ")} selon le poids. FIGO fournit au vendeur un bordereau déjà payé, commandé chez Boxtal. Le vendeur déclare le bon poids et respecte la taille indiquée. Un supplément dû à une fausse déclaration peut lui être demandé.</P>
+        <P>Quand le vendeur expédie lui-même, il choisit un envoi avec suivi et indique le numéro. Il répond de l&apos;objet jusqu&apos;à sa réception. En main propre, l&apos;acheteur vérifie l&apos;objet sur place et confirme avant de repartir.</P>
+        <P>L&apos;acheteur confirme que tout va bien, ou signale un problème. Sans réponse, la commande se termine et le vendeur est payé : {CHECK_DAYS.hand} jours après la remise déclarée ou la fin du service, {CHECK_DAYS.post} jours après l&apos;envoi, ou {PARCEL_CHECK_DAYS} jours après le retrait en point relais. Un colis avec bordereau FIGO qui n&apos;est pas retiré {PARCEL_LOST_DAYS} jours après son dépôt est examiné par FIGO.</P>
         <P>Pour être payé, le vendeur ouvre un compte chez Stripe et accepte son <a href="https://stripe.com/fr/legal/connect-account" className="underline" target="_blank" rel="noopener noreferrer">contrat de compte connecté</a>. Tant que ce n&apos;est pas fait, son argent l&apos;attend et FIGO le lui rappelle.</P>
         <H id="litige">6. Problème, annulation et remboursement</H>
         <P>L&apos;acheteur peut signaler un objet non reçu, abîmé ou différent de l&apos;annonce, ou un service non rendu, tant que la commande n&apos;est pas terminée. L&apos;argent reste alors bloqué. Acheteur et vendeur cherchent d&apos;abord une solution par message. À défaut, FIGO examine les échanges, les photos et le suivi, puis décide de rembourser l&apos;acheteur ou de payer le vendeur, avec un motif écrit. Un retour de l&apos;objet peut être demandé avant le remboursement.</P>
@@ -120,10 +124,10 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Paie toujours sur FIGO. L&apos;argent reste bloqué jusqu&apos;à ce que tu confirmes. Hors du site, personne ne peut te rembourser.</P>
         <H>En main propre</H>
         <P>Donnez-vous rendez-vous dans un lieu public, en journée. Teste l&apos;objet, puis confirme dans « Achats et ventes » avant de repartir : le vendeur est payé aussitôt.</P>
-        <H>Par La Poste</H>
-        <P>Tu reçois le numéro de suivi dès l&apos;envoi. À la réception, ouvre le colis et compare avec l&apos;annonce. Tout va bien : confirme. Sinon, signale le problème dans les {CHECK_DAYS.post} jours qui suivent l&apos;envoi, même si le colis n&apos;est pas arrivé.</P>
+        <H>Par colis</H>
+        <P>Tu reçois le numéro de suivi dès l&apos;envoi. À la réception, ouvre le colis et compare avec l&apos;annonce. Tout va bien : confirme. Sinon, signale le problème dans les {CHECK_DAYS.post} jours qui suivent l&apos;envoi, même si le colis n&apos;est pas arrivé. En point relais, tu as {PARCEL_CHECK_DAYS} jours après le retrait.</P>
         <H>Si tu vends</H>
-        <P>Ne remets jamais l&apos;objet avant de voir la commande payée dans « Achats et ventes ». En main propre, attends que l&apos;acheteur confirme devant toi. Par La Poste, photographie l&apos;objet et l&apos;emballage, et garde la preuve de dépôt.</P>
+        <P>Ne remets jamais l&apos;objet avant de voir la commande payée dans « Achats et ventes ». En main propre, attends que l&apos;acheteur confirme devant toi. Pour un colis, photographie l&apos;objet et l&apos;emballage, et garde la preuve de dépôt.</P>
         <H>Les signes d&apos;une arnaque</H>
         <P>On te demande de payer par virement ou hors du site, de cliquer sur un lien pour « recevoir ton argent », de donner un code reçu par SMS ou une photo de ta carte. Arrête tout et signale la personne.</P>
         <H>En cas de problème</H>
@@ -148,10 +152,10 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Des copies de sauvegarde peuvent garder ces données un peu plus longtemps, avant d&apos;être remplacées.</P>
         <P>Les photos sont réduites sur ton téléphone avant l&apos;envoi, ce qui retire la position GPS qu&apos;elles peuvent contenir.</P>
         <H>Qui les reçoit</H>
-        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, et l&apos;administration fiscale quand la loi l&apos;exige. Quand tu ouvres « Ce soir », le fond de carte est chargé depuis OpenFreeMap, qui reçoit ton adresse IP et la zone affichée, mais ni ton nom ni ta position. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
+        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, Boxtal et Mondial Relay pour les colis avec bordereau, et l&apos;administration fiscale quand la loi l&apos;exige. Quand tu ouvres « Ce soir », le fond de carte est chargé depuis OpenFreeMap, qui reçoit ton adresse IP et la zone affichée, mais ni ton nom ni ta position. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
         <P>Stripe et Google peuvent traiter des données hors de l&apos;Union européenne, notamment aux États-Unis, dans le cadre prévu par le RGPD (décision d&apos;adéquation ou clauses types). Stripe décide lui-même de certains traitements, comme la lutte contre la fraude : <a href="https://stripe.com/fr/privacy" className="underline" target="_blank" rel="noopener noreferrer">sa politique</a>.</P>
         <H>Ce que voient les autres membres</H>
-        <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email. Si tu choisis La Poste, ton vendeur voit ton nom et ton adresse pour envoyer le colis.</P>
+        <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email. Si ton vendeur expédie lui-même, il voit ton nom et ton adresse. En point relais, il voit seulement le point choisi.</P>
         <H>Tes droits</H>
         <P>Accès, rectification, effacement, limitation, opposition, portabilité, et directives sur tes données après ton décès. Réponse sous un mois. Dans tes paramètres, tu peux télécharger tes données et supprimer ton compte. Pour le reste, écris à : <E k="email" />. Tu peux aussi saisir la CNIL (cnil.fr).</P>
         <H>Cookies</H>

@@ -23,6 +23,7 @@ export async function POST(req: Request) {
     supabaseAdmin.from("listings").delete().eq("seller_id", me.id),
     supabaseAdmin.from("gigs").update({ status: "cancelled" }).eq("requester_id", me.id).in("status", ["open", "in_progress"]),
     supabaseAdmin.from("gig_applications").delete().eq("worker_id", me.id),
+    supabaseAdmin.from("offers").delete().or(`member_id.eq.${me.id},owner_id.eq.${me.id}`),
     supabaseAdmin.from("alerts").delete().eq("user_id", me.id),
     supabaseAdmin.from("notifications").delete().eq("user_id", me.id),
     supabaseAdmin.from("soir_presences").delete().eq("user_id", me.id),

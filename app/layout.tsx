@@ -9,7 +9,7 @@ const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instr
 
 export const metadata: Metadata = {
   title: "FIGO : les petites annonces des étudiants",
-  description: "Publie ton annonce dans ta ville, ou trouve ce qu'il te faut. Remise en main propre ou par La Poste, paiement bloqué jusqu'à réception.",
+  description: "Publie ton annonce dans ta ville, ou trouve ce qu'il te faut. Remise en main propre ou par colis, paiement bloqué jusqu'à réception.",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "FIGO" },
 };
 export const viewport: Viewport = { themeColor: "#0e0f22", width: "device-width", initialScale: 1, viewportFit: "cover" };
