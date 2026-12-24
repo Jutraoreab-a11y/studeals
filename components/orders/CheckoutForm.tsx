@@ -5,6 +5,11 @@ import { STRIPE_PUBLIC_KEY } from "@/lib/stripe-public";
 
 let ready: ReturnType<typeof loadStripe> | null = null;
 
+const appearance = {
+  theme: "night" as const,
+  variables: { colorPrimary: "#ffe14d", colorBackground: "#1a1c38", colorText: "#f4f4ff", buttonColorBackground: "#ffe14d", buttonColorText: "#0e0f21", borderRadius: "14px" },
+};
+
 /** Formulaire de carte de Stripe affiché dans FIGO : l'acheteur ne change jamais de site. */
 export function CheckoutForm({ secret, orderId, onClose }: { secret: string; orderId: string; onClose: () => void }) {
   const card = useRef<HTMLElement>(null);
@@ -19,13 +24,21 @@ export function CheckoutForm({ secret, orderId, onClose }: { secret: string; ord
     (async () => {
       const stripe = await (ready ??= loadStripe(STRIPE_PUBLIC_KEY, { locale: "fr" }));
       if (!stripe || !live) return;
-      const page = await stripe.createEmbeddedCheckoutPage({
-        fetchClientSecret: async () => secret,
-        onComplete: () => { if (live) setState("done"); window.location.assign(`/commandes/${orderId}`); },
-      });
-      if (!live || !box.current) return page.destroy();
+      const checkout = stripe.initCheckoutFormSdk({ clientSecret: secret, appearance });
+      const page = checkout.createForm();
       form = page;
+      if (!box.current) return;
       page.mount(box.current);
+      const loaded = await checkout.loadActions();
+      if (!live) return;
+      if (loaded.type !== "success") throw new Error("formulaire de paiement");
+      page.on("confirm", async (event) => {
+        // Une carte refusée s'affiche dans le formulaire : l'acheteur corrige et réessaie.
+        const result = await loaded.actions.confirm({ formConfirmEvent: event, redirect: "if_required" }).catch(() => null);
+        if (result?.type !== "success") return;
+        if (live) setState("done");
+        window.location.assign(`/commandes/${orderId}`);
+      });
       setState("open");
     })().catch(() => { ready = null; if (live) setState("error"); });
     return () => { live = false; form?.destroy(); };

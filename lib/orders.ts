@@ -5,7 +5,7 @@ import { euros } from "@/lib/format";
 import { notifyAdmins, notifyOrder } from "@/lib/notify";
 import { LabelRefused, cancelLabel, orderLabel, track, type Party, type Relay } from "@/lib/colis";
 import { CHECK_DAYS, PARCEL_CHECK_DAYS, PARCEL_LOST_DAYS, SHIP_DAYS, cents, sellerFee, totals } from "@/lib/pricing";
-import { stripe } from "@/lib/stripe";
+import { appUrl, stripe } from "@/lib/stripe";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import type { Order } from "@/types/database";
 
@@ -74,9 +74,8 @@ export async function startCheckout(o: {
     metadata: { transaction_id: tx.id },
     payment_intent_data: { transfer_group: tx.id, metadata: { transaction_id: tx.id } },
     expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
-    ui_mode: "embedded_page",
-    redirect_on_completion: "never",
-    branding_settings: { display_name: "FIGO", background_color: "#1a1c38", button_color: "#ffe14d", border_style: "rounded" },
+    ui_mode: "form",
+    return_url: `${appUrl()}/commandes/${tx.id}`,
   } as Stripe.Checkout.SessionCreateParams, { idempotencyKey: `checkout-${tx.id}` });
   if (coupon && session.amount_total !== 0) throw new Error("la commande d'essai n'est pas à 0 €");
   const { error: saved } = await db.from("transactions").update({ stripe_session_id: session.id }).eq("id", tx.id);
