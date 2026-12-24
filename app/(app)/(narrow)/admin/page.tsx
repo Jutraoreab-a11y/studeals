@@ -48,19 +48,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
 async function Orders() {
   const year = new Date().getFullYear();
-  const [{ data: rows }, { data: sales }, { count: held }, { count: waiting }, { count: refunds }] = await Promise.all([
+  const [{ data: rows }, { data: sales }, { count: held }, { count: waiting }, { count: refunds }, { data: labels }] = await Promise.all([
     supabaseAdmin.from("transactions").select("id, title, amount, shipping, platform_fee, delivery, tracking, buyer:users!transactions_buyer_id_fkey(id, display_name), seller:users!transactions_seller_id_fkey(id, display_name), disputes(reason, details, created_at)").eq("status", "disputed").order("held_at"),
     supabaseAdmin.rpc("sales_year", { p_year: year }),
     supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "held"),
     supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "released").is("stripe_transfer_id", null),
     supabaseAdmin.from("transactions").select("id", { count: "exact", head: true }).eq("status", "refunded").is("stripe_refund_id", null).not("stripe_payment_intent_id", "is", null),
+    supabaseAdmin.from("transactions").select("label_cost, status, shipped_at").eq("is_test", false).not("label_id", "is", null).gte("label_at", `${year}-01-01`).limit(10000),
   ]);
+  // Un remboursement avant le dépôt annule le bordereau chez Boxtal.
+  const sent = (labels ?? []).filter((l) => l.status !== "refunded" || l.shipped_at);
+  const boxtal = sent.reduce((n, l) => n + Number(l.label_cost), 0);
   const fees = ((sales ?? []) as { fees: number }[]).reduce((n, s) => n + Number(s.fees), 0);
   type Person = { id: string; display_name: string | null } | null;
   return (
     <div className="space-y-6">
       <dl className="grid grid-cols-2 gap-3">
-        {[[`Commissions ${year}, avant frais Stripe`, euros(Math.round(fees * 100) / 100)], ["Commandes en cours", held ?? 0], ["Versements en attente", waiting ?? 0], ["Remboursements à relancer", refunds ?? 0]].map(([k, v]) => (
+        {[[`Commissions ${year}, avant frais Stripe`, euros(Math.round(fees * 100) / 100)], ["Commandes en cours", held ?? 0], ["Versements en attente", waiting ?? 0], ["Remboursements à relancer", refunds ?? 0], [`Bordereaux FIGO ${year}`, sent.length], ["Coût Boxtal FIGO, hors taxes", euros(Math.round(boxtal * 100) / 100)]].map(([k, v]) => (
           <div key={k} className="rounded-2xl bg-white p-4"><dt className="text-sm text-ink-soft">{k}</dt><dd className="font-display mt-1 text-2xl font-extrabold">{v}</dd></div>
         ))}
       </dl>

@@ -8,10 +8,10 @@ export const MIN_PRICE = 5;
 export const MAX_PRICE = 2000;
 export const MAX_SHIPPING = 60;
 
-/** Petits colis avec bordereau FIGO : tarif public Mondial Relay en point relais (grille du 15 juin 2026). */
+/** Petits colis avec bordereau FIGO. Coût Boxtal relevé le 24 décembre 2026 (Mondial Relay, TTC) : 3,77 € et 4,21 €. */
 export const PARCELS = [
   { g: 500, label: "Jusqu'à 500 g", price: 4.15, box: [25, 18, 8] },
-  { g: 1000, label: "De 500 g à 1 kg", price: 5.99, box: [30, 22, 12] },
+  { g: 1000, label: "De 500 g à 1 kg", price: 4.5, box: [30, 22, 12] },
 ] as const;
 export const parcelOf = (g: number | null | undefined) => PARCELS.find((p) => p.g === g) ?? null;
 /** Port payé par l'acheteur : la grille FIGO si un bordereau est prévu, sinon le montant du vendeur. */

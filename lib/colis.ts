@@ -80,10 +80,11 @@ export async function orderLabel(o: { test: boolean; id: string; title: string; 
   const r = await api<{ id: string; deliveryPriceExclTax?: { value: number } }>(o.test, "POST", "/v3.1/shipping-order", {
     insured: false, labelType: "PDF_A4", shippingOfferCode: OFFER,
     shipment: {
-      externalId: o.id, pickupPointCode: o.relay, fromAddress: party(o.from), toAddress: party(o.to),
+      externalId: `FIGO-${o.id}`, // le compte Boxtal sert à plusieurs marques : chaque envoi porte la sienne
+      pickupPointCode: o.relay, fromAddress: party(o.from), toAddress: party(o.to),
       packages: [{
         type: "PARCEL", weight: o.parcel / 1000, length: box[0], width: box[1], height: box[2],
-        value: { value: o.value, currency: "EUR" }, content: { id, description: o.title }, externalId: o.id,
+        value: { value: o.value, currency: "EUR" }, content: { id, description: `FIGO : ${o.title}` }, externalId: `FIGO-${o.id}`,
       }],
     },
   });
