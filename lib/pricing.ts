@@ -1,7 +1,8 @@
 /** Protection acheteur : la commission de FIGO, ajoutée au prix et payée par l'acheteur. Le vendeur reçoit tout son prix. */
 export const FEE_PERCENT = 5;
 export const FEE_FIXED_CENTS = 70;
-export const MIN_PRICE = 1;
+/** Prix minimum d'un objet ou d'un coup de main payé sur FIGO (aussi en base, migration 0009). */
+export const MIN_PRICE = 5;
 export const MAX_PRICE = 2000;
 export const MAX_SHIPPING = 60;
 

@@ -38,11 +38,11 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
       <>
         <H>Éditeur</H>
         <P>FIGO est un service de <E k="marque" />, entreprise individuelle.</P>
-        <P>Entrepreneur : <E k="nom" />.</P>
+        <P>Responsable : <E k="nom" />.</P>
         <P>SIREN : <E k="siren" />. SIRET du siège : <E k="siret" />.</P>
         <P>Code APE : <E k="activite" />.</P>
         <P>Siège : <E k="adresse" />.</P>
-        <P>TVA : <E k="tva" />.</P>
+        <P>Numéro de TVA intracommunautaire : <E k="tva" />.</P>
         <P>Directeur de la publication : <E k="directeur" />.</P>
         <P>Email : <E k="email" />. Téléphone : <E k="telephone" />. L&apos;email sert aussi de point de contact pour les autorités et les utilisateurs au titre du règlement européen sur les services numériques.</P>
         <H>Hébergement</H>
@@ -70,7 +70,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <H id="particuliers">3. Ventes entre particuliers</H>
         <P>Le droit de rétractation et la garantie légale de conformité ne s&apos;appliquent pas entre particuliers. La garantie des vices cachés du Code civil reste applicable.</P>
         <H id="paiement">4. Prix, paiement et protection acheteur</H>
-        <P>Le vendeur fixe son prix, de {MIN_PRICE} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer.</P>
+        <P>Le vendeur fixe son prix, de {euros(MIN_PRICE)} à {euros(MAX_PRICE)}, et ses frais d&apos;envoi. L&apos;acheteur paie en plus la protection acheteur, qui rémunère FIGO : {FEE_TEXT}. Exemple : pour un objet à 20 €, la protection coûte {euros(EX.fee)} et le total est de {euros(EX.total)}, hors envoi. Le total est toujours affiché avant de payer.</P>
         <P>Le vendeur reçoit tout son prix et les frais d&apos;envoi. FIGO ne lui prend rien.</P>
         <P>Le paiement se fait par carte sur la page sécurisée de Stripe. Le vendeur donne mandat à FIGO d&apos;encaisser le prix pour son compte. L&apos;argent est bloqué jusqu&apos;à la fin de la commande. Payer ou demander à payer un objet en vente hors de FIGO est interdit et fait perdre toute protection.</P>
         <H id="livraison">5. Remise, vérification et versement</H>
@@ -137,7 +137,7 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
     body: (
       <>
         <H>Responsable</H>
-        <P><E k="marque" />, SIREN <E k="siren" />, <E k="nom" />, <E k="adresse" />. Contact : <E k="email" />.</P>
+        <P><E k="marque" />, SIREN <E k="siren" />, <E k="adresse" />. Contact : <E k="email" />.</P>
         <H>Ce qui est collecté et pourquoi</H>
         <ul className="mt-3 divide-y divide-line rounded-2xl bg-white px-4">
           {DATA.map(([what, why, basis, time]) => (

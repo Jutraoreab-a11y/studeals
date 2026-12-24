@@ -108,7 +108,7 @@ export function ListingForm({ city: homeCity = "", listing }: { city?: string; l
 
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="block font-semibold">{isRoom ? "Loyer par mois (€)" : "Prix (€)"}
-          <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.,]/g, ""))} maxLength={9} placeholder="0 si tu donnes" className="field mt-1.5" />
+          <input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.,]/g, ""))} maxLength={9} placeholder={isRoom ? "" : `${MIN_PRICE} minimum, 0 si tu donnes`} className="field mt-1.5" />
         </label>
         <div><p className="mb-1.5 font-semibold">Ville où se trouve l&apos;annonce</p>
           <CityInput value={city} onChange={setCity} label="Ville où se trouve l'annonce" placeholder="Tape les premières lettres" />

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { jsonError, member, readBody } from "@/lib/api";
 import { GIG_CATEGORIES } from "@/lib/format";
 import { CityName } from "@/lib/listings";
-import { MAX_PRICE } from "@/lib/pricing";
+import { MAX_PRICE, MIN_PRICE } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 import { canonicalCity } from "@/lib/villes";
 
@@ -12,7 +12,7 @@ const Body = z.object({
   description: z.string().trim().max(3000),
   category: z.enum(GIG_CATEGORIES.map((c) => c.key) as [string, ...string[]]),
   city: CityName,
-  reward: z.number().min(2).max(MAX_PRICE),
+  reward: z.number().min(MIN_PRICE).max(MAX_PRICE),
   is_sos: z.boolean(),
 }).strict();
 

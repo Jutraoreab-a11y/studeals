@@ -5,6 +5,7 @@ import { CityInput } from "@/components/CityInput";
 import { useToast } from "@/components/Toaster";
 import { call } from "@/lib/auth-client";
 import { GIG_CATEGORIES } from "@/lib/format";
+import { MAX_PRICE, MIN_PRICE } from "@/lib/pricing";
 
 export function GigForm({ city: home }: { city: string }) {
   const router = useRouter();
@@ -24,7 +25,7 @@ export function GigForm({ city: home }: { city: string }) {
     const amount = Number(reward.replace(",", "."));
     if (title.trim().length < 3) return setError("Dis en quelques mots ce dont tu as besoin.");
     if (city.trim().length < 2) return setError("Indique la ville.");
-    if (!(amount >= 2 && amount <= 2000)) return setError("Indique ce que tu proposes, entre 2 et 2 000 €.");
+    if (!(amount >= MIN_PRICE && amount <= MAX_PRICE)) return setError(`Indique ce que tu proposes, entre ${MIN_PRICE} et ${MAX_PRICE} €.`);
     setBusy(true);
     setError(null);
     const { data, error } = await call("/api/gigs", "POST", { title: title.trim(), description: description.trim(), category, city: city.trim(), reward: amount, is_sos: sos });
@@ -47,7 +48,7 @@ export function GigForm({ city: home }: { city: string }) {
       <div className="grid gap-6 sm:grid-cols-2">
         <div><p className="mb-1.5 font-semibold">Ville</p><CityInput value={city} onChange={setCity} label="Ville" placeholder="Tape les premières lettres" /></div>
         <label className="block font-semibold">Tu proposes (€)
-          <input inputMode="decimal" value={reward} onChange={(e) => setReward(e.target.value.replace(/[^\d.,]/g, ""))} maxLength={7} className="field mt-1.5" />
+          <input inputMode="decimal" value={reward} onChange={(e) => setReward(e.target.value.replace(/[^\d.,]/g, ""))} maxLength={7} placeholder={`${MIN_PRICE} minimum`} className="field mt-1.5" />
         </label>
       </div>
       <label className="block font-semibold">Détails <span className="font-normal text-ink-soft">(facultatif)</span>
