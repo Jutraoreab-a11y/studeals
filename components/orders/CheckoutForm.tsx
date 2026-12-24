@@ -54,7 +54,7 @@ export function CheckoutForm({ secret, orderId, onClose }: { secret: string; ord
         {state === "loading" ? "Ouverture du paiement…" : state === "done" ? "Paiement reçu, on prépare ta commande…" : ""}
       </p>
       {state === "error" && <p role="alert" className="px-4 pb-4">Le paiement ne s&apos;affiche pas. Tu n&apos;as pas été débité. Vérifie ta connexion ou ton bloqueur de publicité, puis réessaie.</p>}
-      <div ref={box} className="min-h-4 pb-2" />
+      <div ref={box} className="min-h-4 px-4 pb-4" />
     </section>
   );
 }
