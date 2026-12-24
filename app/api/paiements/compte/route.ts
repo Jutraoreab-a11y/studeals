@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { SLOW_DOWN, jsonError, member, tooMany } from "@/lib/api";
-import { appUrl, canPay, stripe } from "@/lib/stripe";
+import { canPay, stripe } from "@/lib/stripe";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 
 /** Compte bancaire du vendeur : ouvre le formulaire de Stripe intégré à FIGO, qui ne voit ni l'identité ni l'IBAN. */
@@ -24,12 +24,8 @@ export async function POST() {
     }
     const session = await stripe.accountSessions.create({
       account, components: { account_onboarding: { enabled: true }, account_management: { enabled: true } },
-    }).catch((e) => { if (e?.type === "StripePermissionError") return null; throw e; });
-    if (session) return NextResponse.json({ secret: session.client_secret });
-    // Provisoire : tant que la clé Stripe n'a pas le droit « Account Sessions », on garde la page de Stripe.
-    const back = `${appUrl()}/commandes`;
-    const link = await stripe.accountLinks.create({ account, type: "account_onboarding", refresh_url: back, return_url: back });
-    return NextResponse.json({ url: link.url });
+    });
+    return NextResponse.json({ secret: session.client_secret });
   } catch (e) {
     console.error("[compte vendeur]", (e as Error).message);
     return jsonError("Service bancaire indisponible pour le moment. Réessaie plus tard.", 502);

@@ -32,9 +32,8 @@ export function BankForm({ manage, onDone }: { manage: boolean; onDone: () => vo
       const connect = loadConnectAndInitialize({
         publishableKey: STRIPE_PUBLIC_KEY, locale: "fr-FR", appearance: LOOK,
         fetchClientSecret: async () => {
-          const { data, error } = await call<{ secret?: string; url?: string }>("/api/paiements/compte", "POST");
+          const { data, error } = await call<{ secret: string }>("/api/paiements/compte", "POST");
           if (error || !data) { fail(error); throw new Error(error ?? "indisponible"); }
-          if (!data.secret) { window.location.assign(data.url!); throw new Error("page de Stripe"); }
           return data.secret;
         },
       });
