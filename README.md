@@ -21,5 +21,12 @@ Un push sur `main` met le site en ligne. Appliquer les nouvelles migrations avan
 3. Créer le webhook `https://<domaine>/api/paiements/webhook` avec `checkout.session.completed`, `checkout.session.expired`, `charge.dispute.created`.
 4. Variables : `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`, puis `PAYMENTS_OPEN=1`.
 
+## Teach (annales et correction de copies)
+Module à part : `app/(app)/teach`, `app/api/teach`, `lib/teach`, `components/teach`, migration `0012_teach.sql`.
+- Abonnement Stripe à 5,99 € par mois (`lib/teach/abonnement.ts`). Stripe fait foi : relu au retour du formulaire, par le webhook et par la tâche `/api/cron/commandes`. `TEST100` ouvre un mois gratuit aux comptes `pay_test` et à l'administrateur.
+- Correcteur choisi dans Paramètres par l'administrateur (`app_config.teach_engine`) : `claude` (par défaut, une conversation Claude vide la file par `/api/teach/mcp`) ou `tokens` (API, variable `ANTHROPIC_API_KEY`).
+- 10 corrections par mois et par personne, comptées dans `internal_audit_logs`. Un échec est rendu.
+- Pages de copie : espace privé `copies`, servies seulement à leur auteur.
+
 ## Obligations
 Textes : `lib/legal-content.tsx`. Registre RGPD : `docs/registre-rgpd.md`. Déclaration DAC7 : export dans l'espace admin, onglet Commandes, à transmettre avant le 31 janvier.

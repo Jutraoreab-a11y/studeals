@@ -1,4 +1,4 @@
-export const LEGAL_VERSION = "2026-12-24";
+export const LEGAL_VERSION = "2026-12-29";
 
 export const REPORT_REASONS = [
   { key: "scam", label: "Arnaque ou fraude" },

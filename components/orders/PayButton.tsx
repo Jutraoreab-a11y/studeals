@@ -51,7 +51,7 @@ export function PayButton({ target, price, shipping = 0, modes, open, testable =
     setCheckout(data);
   }
 
-  if (checkout) return <CheckoutForm secret={checkout.secret} orderId={checkout.order} onClose={() => setCheckout(null)} />;
+  if (checkout) return <CheckoutForm secret={checkout.secret} next={`/commandes/${checkout.order}`} thanks="Paiement reçu, on prépare ta commande…" onClose={() => setCheckout(null)} />;
 
   return (
     <div className="card space-y-4">

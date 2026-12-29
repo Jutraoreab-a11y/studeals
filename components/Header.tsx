@@ -7,7 +7,7 @@ import { logout } from "@/lib/auth-client";
 import { CATEGORIES, norm } from "@/lib/listings";
 import type { HeaderUser } from "@/lib/profile";
 
-const NAV = [["/marketplace", "Trouvailles"], ["/gigs", "Coups de main"], ["/nightlife", "Ce soir"]] as const;
+const NAV = [["/marketplace", "Trouvailles"], ["/gigs", "Coups de main"], ["/nightlife", "Ce soir"], ["/teach", "Teach"]] as const;
 
 export function Header({ user }: { user: HeaderUser }) {
   const [menu, setMenu] = useState<"cat" | "account" | null>(null);
@@ -80,6 +80,7 @@ export function Header({ user }: { user: HeaderUser }) {
             <Link href="/espace" onClick={close} className={`${item} mt-1`}>Mon espace</Link>
             <Link href="/account" onClick={close} className={item}>Mes annonces et alertes</Link>
             <Link href="/commandes" onClick={close} className={item}>Achats et ventes</Link>
+            <Link href="/teach" onClick={close} className={item}>Teach, mes corrections</Link>
             <Link href="/settings" onClick={close} className={item}>Paramètres</Link>
             {user.isAdmin && <Link href="/admin" onClick={close} className={item}>Administration</Link>}
             <button disabled={leaving} onClick={() => { setLeaving(true); logout(); }} className={`${item} text-signal`}>

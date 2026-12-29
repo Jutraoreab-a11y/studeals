@@ -1,6 +1,6 @@
 # Registre des traitements — FIGO
 
-Responsable : Maison Entrepreneuriale, entreprise individuelle, SIREN 106 031 305. Tenu à jour au 24 décembre 2026 (article 30 du RGPD).
+Responsable : Maison Entrepreneuriale, entreprise individuelle, SIREN 106 031 305. Tenu à jour au 29 décembre 2026 (article 30 du RGPD).
 
 | Traitement | Données | Base | Destinataires | Durée |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ Responsable : Maison Entrepreneuriale, entreprise individuelle, SIREN 106 031 30
 | Prix proposés | montant, membres | contrat | les deux membres | suppression de l'annonce ou du compte |
 | Versements | identité, IBAN (chez Stripe seulement) | obligation légale | Stripe | politique de Stripe |
 | Fiscalité DAC7 | identité, adresse, numéro fiscal, totaux | obligation légale | DGFiP | 10 ans |
+| Teach, copies | annales, pages de copie, notes, rapports | contrat | Anthropic (États-Unis), sans nom ni email, par API ou par la conversation Claude de l'éditeur | jusqu'à suppression par le membre ou du compte |
+| Teach, abonnement | état, échéance, identifiants Stripe | contrat, obligation comptable | Stripe | durée du compte, 10 ans pour les pièces |
 | Litiges et signalements | motifs, décisions | obligation légale, contrat | équipe FIGO | traitement et recours |
 | Sécurité | adresse IP | intérêt légitime | Hetzner | quelques jours |
 

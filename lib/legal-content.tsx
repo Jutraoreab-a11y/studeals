@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { EDITEUR, TVA_MENTION } from "@/lib/editeur";
 import { CHECK_DAYS, FEE_TEXT, MAX_PRICE, MIN_PRICE, OFFER_HOURS, PARCEL_CHECK_DAYS, PARCEL_LOST_DAYS, PARCELS, SELLER_PERCENT, SHIP_DAYS, sellerNet, totals } from "@/lib/pricing";
 import { euros } from "@/lib/format";
+import { NOTICE, TEACH_PRICE, TEACH_QUOTA } from "@/lib/teach/commun";
 
 /*
  * Textes calés sur le fonctionnement réel de FIGO. Ils ne remplacent pas la relecture d'un avocat.
@@ -13,7 +14,7 @@ const H = ({ id, children }: { id?: string; children: ReactNode }) => (
 );
 const P = ({ children }: { children: ReactNode }) => <p className="mt-3">{children}</p>;
 const E = ({ k }: { k: keyof typeof EDITEUR }) => <>{EDITEUR[k] ?? <mark className="rounded bg-sticker px-1">à compléter avant l&apos;ouverture</mark>}</>;
-const UPDATED = "24 décembre 2026";
+const UPDATED = "29 décembre 2026";
 const EX = totals(20);
 
 const DATA: [string, string, string, string][] = [
@@ -26,6 +27,8 @@ const DATA: [string, string, string, string][] = [
   ["Commandes : objet, prix, dates, numéro de suivi", "Paiement, versement, remboursement et litiges", "Contrat", "Dix ans, durée légale des pièces comptables"],
   ["Nom et adresse de livraison, téléphone pour un point relais", "Envoi du colis ; visibles par le vendeur s'il expédie lui-même, sinon transmis au transporteur seulement", "Contrat", "Six mois après la fin de la commande"],
   ["Adresse et téléphone du vendeur, pour un bordereau", "Transmis au transporteur ; FIGO ne les garde pas", "Contrat", "Selon le transporteur"],
+  ["Teach : annales, pages de copie, notes et rapports", "Correction des copies et suivi des progrès", "Contrat", "Jusqu'à leur suppression ou celle du compte"],
+  ["Teach : état de l'abonnement", "Accès au module et facturation ; la carte est gardée par Stripe", "Contrat, obligation comptable", "Durée du compte ; dix ans pour les pièces comptables"],
   ["Prix proposés", "Discussion du prix entre deux membres", "Contrat", "Jusqu'à la suppression de l'annonce ou du compte"],
   ["Identité et compte bancaire du vendeur", "Versement ; saisis et gardés par Stripe, FIGO n'y a pas accès", "Obligation légale", "Selon la politique de Stripe"],
   ["Informations fiscales des vendeurs réguliers", "Déclaration aux impôts (directive DAC7)", "Obligation légale", "Dix ans"],
@@ -103,13 +106,18 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Le bouton « Signaler » est présent sur chaque annonce, demande et profil. Une annonce ou une demande signalée par trois membres est masquée en attendant son examen. Quand un contenu est retiré ou un compte suspendu, la personne reçoit le motif dans son espace et peut le contester en écrivant à : <E k="email" />.</P>
         <H>14. Sorties</H>
         <P>La carte montre des points jaunes et des totaux, jamais de nom. Les lieux viennent d&apos;OpenStreetMap et y figurent à titre d&apos;information : sauf mention contraire, ils ne sont pas partenaires de FIGO. Leurs horaires et leur ouverture ne sont pas garantis. Les réductions sont accordées par les bars, sous leur responsabilité. L&apos;abus d&apos;alcool est dangereux pour la santé.</P>
-        <H>15. Responsabilité</H>
+        <H id="teach">15. Teach, correction d&apos;annales</H>
+        <P>Teach est un abonnement facultatif vendu par FIGO : {euros(TEACH_PRICE)} par mois, prélevés chaque mois par Stripe jusqu&apos;à la résiliation. {TVA_MENTION}. Il comprend une bibliothèque d&apos;annales, {TEACH_QUOTA} corrections par mois civil et le suivi des notes. Une correction non utilisée n&apos;est pas reportée. Une correction qui échoue n&apos;est pas comptée.</P>
+        <P>Tu résilies à tout moment dans tes paramètres, sans frais. L&apos;accès continue jusqu&apos;à la fin du mois payé, puis plus rien n&apos;est prélevé. Supprimer ton compte arrête aussi l&apos;abonnement. Tu peux te rétracter pendant 14 jours après l&apos;abonnement, par email à <E k="email" />. Comme tu as demandé un accès immédiat, seule la part déjà utilisée du mois reste due.</P>
+        <P>Les copies sont lues et notées par une intelligence artificielle, Claude, de la société Anthropic. Chaque note est une <b>{NOTICE.charAt(0).toLowerCase() + NOTICE.slice(1)}</b>. Elle peut être fausse, n&apos;engage aucun jury et ne garantit aucun résultat. Le délai dépend du nombre de copies en attente.</P>
+        <P>N&apos;ajoute que des sujets et des corrigés que tu as le droit d&apos;utiliser pour ton travail personnel. Personne d&apos;autre ne les voit sur FIGO.</P>
+        <H>16. Responsabilité</H>
         <P>FIGO répond de son propre service : l&apos;affichage des annonces, le paiement et la protection décrits ici. Il ne répond pas de l&apos;état des objets ni du comportement des membres, au-delà du remboursement prévu par la protection. Rencontrez-vous dans un lieu public.</P>
-        <H>16. Réclamation et médiation</H>
+        <H>17. Réclamation et médiation</H>
         <P>Écris d&apos;abord à <E k="email" />. Sans solution sous un mois, tu peux saisir gratuitement le médiateur de la consommation : <E k="mediateur" />.</P>
-        <H>17. Changement des conditions</H>
+        <H>18. Changement des conditions</H>
         <P>Un changement important est annoncé dans ton espace au moins 15 jours avant. Les commandes déjà payées gardent les conditions du jour de l&apos;achat.</P>
-        <H>18. Fin du compte et droit applicable</H>
+        <H>19. Fin du compte et droit applicable</H>
         <P>Tu peux supprimer ton compte à tout moment dans tes paramètres, une fois tes commandes terminées et ton argent versé. Ces conditions suivent le droit français. Un consommateur peut saisir le tribunal de son domicile.</P>
       </>
     ),
@@ -152,8 +160,9 @@ export const LEGAL_DOCS: Record<string, { title: string; updated: string; body: 
         <P>Des copies de sauvegarde peuvent garder ces données un peu plus longtemps, avant d&apos;être remplacées.</P>
         <P>Les photos sont réduites sur ton téléphone avant l&apos;envoi, ce qui retire la position GPS qu&apos;elles peuvent contenir.</P>
         <H>Qui les reçoit</H>
-        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, Boxtal et Mondial Relay pour les colis avec bordereau, et l&apos;administration fiscale quand la loi l&apos;exige. Quand tu ouvres « Ce soir », le fond de carte est chargé depuis OpenFreeMap, qui reçoit ton adresse IP et la zone affichée, mais ni ton nom ni ta position. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
-        <P>Stripe et Google peuvent traiter des données hors de l&apos;Union européenne, notamment aux États-Unis, dans le cadre prévu par le RGPD (décision d&apos;adéquation ou clauses types). Stripe décide lui-même de certains traitements, comme la lutte contre la fraude : <a href="https://stripe.com/fr/privacy" className="underline" target="_blank" rel="noopener noreferrer">sa politique</a>.</P>
+        <P>L&apos;hébergeur Hetzner (Union européenne), Google pour l&apos;envoi des emails et si tu te connectes avec ton compte Google, Stripe pour les paiements, Boxtal et Mondial Relay pour les colis avec bordereau, Anthropic pour corriger les copies de Teach, et l&apos;administration fiscale quand la loi l&apos;exige. Quand tu ouvres « Ce soir », le fond de carte est chargé depuis OpenFreeMap, qui reçoit ton adresse IP et la zone affichée, mais ni ton nom ni ta position. Rien n&apos;est vendu, et il n&apos;y a aucune publicité.</P>
+        <P>Avec Teach, les pages de ta copie, l&apos;énoncé et le corrigé sont envoyés à Claude, sans ton nom ni ton email. Ce que tu écris sur la copie est lu : cache ton nom si tu préfères. FIGO n&apos;utilise pas tes copies pour autre chose.</P>
+        <P>Stripe, Google et Anthropic peuvent traiter des données hors de l&apos;Union européenne, notamment aux États-Unis, dans le cadre prévu par le RGPD (décision d&apos;adéquation ou clauses types). Stripe décide lui-même de certains traitements, comme la lutte contre la fraude : <a href="https://stripe.com/fr/privacy" className="underline" target="_blank" rel="noopener noreferrer">sa politique</a>.</P>
         <H>Ce que voient les autres membres</H>
         <P>Ton prénom, ta photo, tes annonces et tes demandes. Jamais ton email. Si ton vendeur expédie lui-même, il voit ton nom et ton adresse. En point relais, il voit seulement le point choisi.</P>
         <H>Tes droits</H>

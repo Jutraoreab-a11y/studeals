@@ -10,8 +10,8 @@ const appearance = {
   variables: { colorPrimary: "#ffe14d", colorBackground: "#1a1c38", colorText: "#f4f4ff", buttonColorBackground: "#ffe14d", buttonColorText: "#0e0f21", borderRadius: "14px" },
 };
 
-/** Formulaire de carte de Stripe affiché dans FIGO : l'acheteur ne change jamais de site. */
-export function CheckoutForm({ secret, orderId, onClose }: { secret: string; orderId: string; onClose: () => void }) {
+/** Formulaire de carte de Stripe affiché dans FIGO : le client ne change jamais de site. */
+export function CheckoutForm({ secret, next, thanks, onClose }: { secret: string; next: string; thanks: string; onClose: () => void }) {
   const card = useRef<HTMLElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"loading" | "open" | "done" | "error">("loading");
@@ -37,12 +37,12 @@ export function CheckoutForm({ secret, orderId, onClose }: { secret: string; ord
         const result = await loaded.actions.confirm({ formConfirmEvent: event, redirect: "if_required" }).catch(() => null);
         if (result?.type !== "success") return;
         if (live) setState("done");
-        window.location.assign(`/commandes/${orderId}`);
+        window.location.assign(next);
       });
       setState("open");
     })().catch(() => { ready = null; if (live) setState("error"); });
     return () => { live = false; form?.destroy(); };
-  }, [secret, orderId]);
+  }, [secret, next]);
 
   return (
     <section ref={card} tabIndex={-1} aria-label="Paiement" className="scroll-mt-24 overflow-hidden rounded-3xl bg-white outline-none">
@@ -51,7 +51,7 @@ export function CheckoutForm({ secret, orderId, onClose }: { secret: string; ord
         {state !== "done" && <button type="button" onClick={onClose} className="btn btn-line">Retour</button>}
       </div>
       <p role="status" className="px-4 text-ink-soft empty:hidden">
-        {state === "loading" ? "Ouverture du paiement…" : state === "done" ? "Paiement reçu, on prépare ta commande…" : ""}
+        {state === "loading" ? "Ouverture du paiement…" : state === "done" ? thanks : ""}
       </p>
       {state === "error" && <p role="alert" className="px-4 pb-4">Le paiement ne s&apos;affiche pas. Tu n&apos;as pas été débité. Vérifie ta connexion ou ton bloqueur de publicité, puis réessaie.</p>}
       <div ref={box} className="min-h-4 px-4 pb-4" />
