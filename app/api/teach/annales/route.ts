@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   if (tooMany(`teach-annale:${me.id}`, 60, 3600)) return SLOW_DOWN();
   const body = await readBody(req, PaperBody);
   if (!body) return jsonError("Vérifie la matière, l'année et le titre.");
-  if (!years().includes(body.year)) return jsonError("Choisis une année parmi les cinq dernières.");
+  if (!years().includes(body.year)) return jsonError("Choisis une année dans la liste.");
   const { count } = await db.from("teach_past_papers").select("id", { count: "exact", head: true }).eq("user_id", me.id);
   if ((count ?? 0) >= MAX_PAPERS) return jsonError(`Tu as déjà ${MAX_PAPERS} annales. Supprimes-en une d'abord.`, 409);
   const { data, error } = await db.from("teach_past_papers").insert({ ...body, user_id: me.id }).select("id").single();

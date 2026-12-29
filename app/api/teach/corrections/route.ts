@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   if (tooMany(`teach-copie:${me.id}`, 20, 3600)) return SLOW_DOWN();
   const b = await readBody(req, Body);
   if (!b || new Set(b.files).size !== b.files.length || b.files.some((f) => !f.startsWith(`${me.id}/`))) return jsonError("Copie incomplète.");
-  if (!b.paperId && !years().includes(b.year)) return jsonError("Choisis une année parmi les cinq dernières.");
+  if (!b.paperId && !years().includes(b.year)) return jsonError("Choisis une année dans la liste.");
   const { data, error } = await db.rpc("teach_start", {
     p_user: me.id, p_paper: b.paperId, p_ue: b.ue_code, p_year: b.year, p_duration: b.duration_minutes, p_files: b.files, p_quota: TEACH_QUOTA,
   });

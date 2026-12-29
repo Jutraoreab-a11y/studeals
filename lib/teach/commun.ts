@@ -20,8 +20,11 @@ export const UES: { group: string; items: [code: string, label: string][] }[] = 
 const LABELS = new Map(UES.flatMap((g) => g.items));
 export const ueLabel = (code: string) => (LABELS.has(code) ? `${code}, ${LABELS.get(code)}` : code);
 
-/** Les cinq dernières années, de N-1 à N-5. */
-export const years = (now = new Date()) => [1, 2, 3, 4, 5].map((n) => now.getFullYear() - n);
+/** Les sept dernières sessions. Celle de l'année en cours compte à partir de juin, une fois l'épreuve passée. */
+export const years = (now = new Date()) => {
+  const last = now.getFullYear() - (now.getMonth() >= 5 ? 0 : 1);
+  return Array.from({ length: 7 }, (_, n) => last - n);
+};
 
 const text = (max: number) => z.string().trim().max(max);
 export const UeCode = z.string().trim().min(2).max(40).regex(/^[\p{L}\p{N} .,'’&()/+-]+$/u);

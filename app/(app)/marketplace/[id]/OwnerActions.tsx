@@ -30,7 +30,7 @@ export function OwnerActions({ id, status }: { id: string; status: ListingStatus
 
   return (
     <div className="card space-y-3">
-      <p className="font-semibold">C&apos;est ton annonce{status === "sold" ? " : elle est marquée vendue." : status === "reserved" ? " : elle est réservée." : "."}</p>
+      <p className="font-semibold">C&apos;est ton annonce{status === "sold" ? " : elle est marquée vendue." : status === "reserved" ? " : elle est réservée." : "."} Tu ne peux pas l&apos;acheter toi-même.</p>
       <div className="grid grid-cols-2 gap-2.5">
         {status === "active" && <button disabled={busy} onClick={() => set("reserved", "Annonce réservée.")} className="btn btn-line">Réserver</button>}
         {status !== "active" && <button disabled={busy} onClick={() => set("active", "Annonce remise en ligne.")} className="btn btn-line">Remettre en ligne</button>}

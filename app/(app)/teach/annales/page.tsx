@@ -19,7 +19,7 @@ export default async function PapersPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><h1 className="font-display text-4xl font-extrabold">Annales et corrigés</h1><p className="mt-2 text-ink-soft">Tes sujets des cinq dernières années. Toi seul les vois.</p></div>
+        <div><h1 className="font-display text-4xl font-extrabold">Annales et corrigés</h1><p className="mt-2 text-ink-soft">Tes sujets des sept dernières sessions. Toi seul les vois.</p></div>
         <Link href="/teach/annales/new" className="btn btn-main">Ajouter une annale</Link>
       </div>
       {codes.length > 1 && <nav aria-label="Filtrer par matière" className="flex flex-wrap gap-2"><Link href="/teach/annales" className={chip(shown.length > 1)}>Toutes</Link>{codes.map((c) => <Link key={c} href={`/teach/annales?ue=${encodeURIComponent(c)}`} className={chip(shown.length === 1 && shown[0] === c)}>{c}</Link>)}</nav>}

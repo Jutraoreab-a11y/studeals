@@ -18,7 +18,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (!body || !uuid.safeParse(id).success) return jsonError("Vérifie la matière, l'année et le titre.");
   const { data: old } = await db.from("teach_past_papers").select("version, year").eq("id", id).eq("user_id", me.id).maybeSingle();
   if (!old) return jsonError("Annale introuvable.", 404);
-  if (body.year !== old.year && !years().includes(body.year)) return jsonError("Choisis une année parmi les cinq dernières.");
+  if (body.year !== old.year && !years().includes(body.year)) return jsonError("Choisis une année dans la liste.");
   const { data } = await db.from("teach_past_papers").update({ ...body, version: old.version + 1, updated_at: new Date().toISOString() })
     .eq("id", id).eq("user_id", me.id).eq("version", old.version).select("id").maybeSingle();
   if (!data) return jsonError("Cette annale vient d'être modifiée ailleurs. Recharge la page.", 409);
