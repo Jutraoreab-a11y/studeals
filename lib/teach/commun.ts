@@ -3,7 +3,7 @@ import { z } from "zod";
 /** Règles de Teach partagées par les écrans et le serveur. */
 export const TEACH_PRICE = 5.99;
 export const TEACH_QUOTA = 10; // corrections par mois
-export const MAX_PAGES = 12;
+export const MAX_PAGES = 24;
 export const MAX_PAPERS = 200;
 export const NOTICE = "Estimation hors barème officiel / jurisprudence non vérifiée";
 

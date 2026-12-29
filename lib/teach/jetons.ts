@@ -7,7 +7,7 @@ import { SYSTEM, consigne } from "./consigne";
 /** Le correcteur a refusé de lire la copie : inutile de réessayer. */
 export class GradeRefused extends Error {}
 
-/** Correction par l'API Claude, payée avec les jetons de FIGO (environ 0,30 $ au plus par copie). */
+/** Correction par l'API Claude, payée avec les jetons de FIGO (environ 0,60 $ au plus pour 24 pages). */
 export async function gradeWithTokens(a: Attempt, pages: Buffer[]): Promise<unknown> {
   const client = new Anthropic({ timeout: 10 * 60_000, maxRetries: 2 }); // clé : ANTHROPIC_API_KEY
   const message = await client.beta.messages.stream({

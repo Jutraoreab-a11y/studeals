@@ -34,7 +34,7 @@ export function CopyForm({ papers, years, start }: { papers: Choice[]; years: nu
       try {
         const { pages: made, cut } = await toPages(f, MAX_PAGES - all.length);
         all = [...all, ...made.map((blob) => ({ key: crypto.randomUUID(), blob, url: URL.createObjectURL(blob) }))];
-        if (cut) setError(`Seules les ${MAX_PAGES} premières pages sont gardées.`);
+        if (cut) setError(`Ce fichier est trop long : seules les ${MAX_PAGES} premières pages de ta copie sont gardées, la fin ne sera pas corrigée.`);
       } catch { setError(`« ${f.name} » n'est pas lisible. Envoie une photo JPG ou PNG, ou un PDF sans mot de passe.`); }
       setPages(all);
     }
@@ -49,15 +49,22 @@ export function CopyForm({ papers, years, start }: { papers: Choice[]; years: nu
     setError(null);
     const sent = [...pages];
     try {
-      for (let i = 0; i < sent.length; i++) {
-        if (sent[i].path) continue; // déjà envoyée lors d'un premier essai
-        setStep(`Envoi de la page ${i + 1} sur ${sent.length}…`);
-        const res = await fetch("/api/teach/copies", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: sent[i].blob });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error ?? "Envoi impossible. Réessaie.");
-        sent[i] = { ...sent[i], path: data.path };
-        setPages([...sent]);
-      }
+      // Trois pages à la fois : une copie de 20 pages part trois fois plus vite. Une page déjà envoyée ne repart pas.
+      const todo = sent.flatMap((p, i) => (p.path ? [] : [i]));
+      const count = () => setStep(`Envoi des pages : ${sent.filter((p) => p.path).length} sur ${sent.length}…`);
+      const worker = async () => {
+        for (let i = todo.shift(); i !== undefined; i = todo.shift()) {
+          const res = await fetch("/api/teach/copies", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: sent[i].blob });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error ?? "Envoi impossible. Réessaie.");
+          sent[i] = { ...sent[i], path: data.path };
+          setPages([...sent]); count();
+        }
+      };
+      count();
+      const ends = await Promise.allSettled([worker(), worker(), worker()]);
+      const bad = ends.find((r) => r.status === "rejected");
+      if (bad) throw bad.reason;
     } catch (err) { setStep(null); return setError(err instanceof TypeError ? "Pas de connexion internet. Réessaie." : (err as Error).message); }
     setStep("Dépôt de la copie…");
     const { data, error } = await call("/api/teach/corrections", "POST", { ue_code: ue.trim(), year, paperId: chosen?.id ?? null, duration_minutes: minutes ? Number(minutes) : null, files: sent.map((p) => p.path) });

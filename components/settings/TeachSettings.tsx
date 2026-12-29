@@ -63,7 +63,7 @@ export function TeachEngine({ engine, tokensReady, claude, waiting }: { engine: 
     <Section title="Correction des copies Teach">
       <Row label="Qui corrige ?" sub="Toi seul vois ce réglage. Il vaut pour tous les abonnés.">
         <div role="radiogroup" aria-label="Correcteur" className="grid grid-cols-2 gap-1 rounded-full bg-paper p-1">{side("claude", "Conversation Claude")}{side("tokens", "Jetons FIGO")}</div>
-        <p className="mt-3 text-sm text-ink-soft">{engine === "tokens" ? "Chaque copie est corrigée toute seule en quelques minutes, au prix d'environ 0,30 $ au plus sur ton compte Anthropic." : "Rien n'est dépensé en jetons. Les copies attendent que tu demandes à Claude de les corriger."}</p>
+        <p className="mt-3 text-sm text-ink-soft">{engine === "tokens" ? "Chaque copie est corrigée toute seule en quelques minutes, au prix d'environ 0,60 $ au plus sur ton compte Anthropic." : "Rien n'est dépensé en jetons. Les copies attendent que tu demandes à Claude de les corriger."}</p>
         {!tokensReady && <p className="mt-2 text-sm text-ink-soft">Pour utiliser les jetons, ajoute la clé <b className="text-ink">ANTHROPIC_API_KEY</b> dans FAUCONDEV, FIGO, Variables.</p>}
       </Row>
       <Row label="Copies en attente" sub={waiting ? `${waiting} à corriger` : "Aucune"} />

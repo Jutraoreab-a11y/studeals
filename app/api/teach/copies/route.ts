@@ -9,7 +9,7 @@ import { BUCKET } from "@/lib/teach/serveur";
 export async function POST(req: Request) {
   const { me, stop } = await teachMember();
   if (stop) return stop;
-  if (tooMany(`teach-page:${me.id}`, 80, 3600)) return SLOW_DOWN();
+  if (tooMany(`teach-page:${me.id}`, 150, 3600)) return SLOW_DOWN();
   const heavy = () => jsonError("Page trop lourde : 5 Mo maximum.", 413);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES) return heavy();
   const chunks: Uint8Array[] = [];
