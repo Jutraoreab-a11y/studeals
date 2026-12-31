@@ -7,6 +7,7 @@ import { Questions } from "@/components/landing/Questions";
 import { PublicHeader } from "@/components/PublicHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { paymentsOpen } from "@/lib/stripe";
+import { teachOpen } from "@/lib/teach/serveur";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -69,7 +70,7 @@ export default async function Home() {
           </ol>
         </section>
 
-        <Corrections open={open} />
+        <Corrections open={open && (await teachOpen().catch(() => false))} />
         <Questions />
 
         <section className="mx-auto max-w-6xl px-4 pb-20 md:px-8 md:pb-28">

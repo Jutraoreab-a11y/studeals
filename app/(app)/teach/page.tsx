@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { Offer } from "@/components/teach/Offer";
 import { Progress, type Point } from "@/components/teach/Progress";
-import { canPay } from "@/lib/stripe";
 import { createClient, requireProfile } from "@/lib/supabase/server";
 import { canTestTeach, settleSession } from "@/lib/teach/abonnement";
 import { note, TEACH_QUOTA, ueLabel, type Attempt } from "@/lib/teach/commun";
-import { subscription, teachAccess, used } from "@/lib/teach/serveur";
+import { canSubscribe, subscription, teachAccess, used } from "@/lib/teach/serveur";
 
 export const metadata = { title: "Teach | FIGO" };
 const STATE = { queued: "En attente de correction", running: "Correction en cours", failed: "Correction impossible", done: "" };
@@ -35,7 +34,7 @@ export default async function TeachPage() {
           </div>
           {left > 0 && <Link href="/teach/nouvelle" className="btn btn-main">Faire corriger une copie</Link>}
         </section>
-      ) : <Offer open={canPay(me)} testable={canTestTeach(me)} />}
+      ) : <Offer open={await canSubscribe(me)} testable={canTestTeach(me)} />}
 
       {(on || points.length > 0) && <Progress points={points} />}
 

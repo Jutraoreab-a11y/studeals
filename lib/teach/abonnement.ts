@@ -2,11 +2,11 @@ import "server-only";
 import type Stripe from "stripe";
 import { isTestCode } from "@/lib/essai";
 import { cents } from "@/lib/pricing";
-import { appUrl, canPay, stripe } from "@/lib/stripe";
+import { appUrl, stripe } from "@/lib/stripe";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import type { UserProfile } from "@/types/database";
 import { TEACH_PRICE } from "./commun";
-import { audit, subActive, subscription, type Sub } from "./serveur";
+import { audit, canSubscribe, subActive, subscription, type Sub } from "./serveur";
 
 /** Réduction d'essai propre à Teach : 0 € du début à la fin, l'essai s'arrête seul après un mois. */
 const COUPON = "FIGO_TEACH_TEST100";
@@ -49,7 +49,7 @@ const idOf = (v: string | { id: string } | null | undefined) => (typeof v === "s
 export async function subscribe(me: Me, code?: string) {
   const test = !!code;
   if (test && !(isTestCode(code) && canTestTeach(me))) throw new SubError("Ce code n'est pas valable.");
-  if (!test && !canPay(me)) throw new SubError("L'abonnement ouvre bientôt.");
+  if (!test && !(await canSubscribe(me))) throw new SubError("L'abonnement ouvre bientôt.");
   // Un formulaire laissé ouvert a pu être payé entre-temps : on vérifie, puis on le ferme. Jamais deux abonnements.
   await settleSession(me.id);
   const old = await subscription(me.id);

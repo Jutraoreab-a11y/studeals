@@ -3,6 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import type { UserProfile } from "@/types/database";
+import { canPay, paymentsOpen } from "@/lib/stripe";
 import { cleanGrade, type Attempt } from "./commun";
 import { gradeWithTokens, GradeRefused } from "./jetons";
 
@@ -23,6 +24,9 @@ async function setConfig(key: string, value: string) {
 export const tokensReady = () => !!process.env.ANTHROPIC_API_KEY;
 /** Par défaut, rien n'est dépensé : les copies attendent une conversation Claude. */
 export const engine = async (): Promise<Engine> => ((await config("teach_engine")) === "tokens" ? "tokens" : "claude");
+/** Un client payant ne doit pas attendre une conversation : l'abonnement ouvre au public avec la correction automatique. */
+export const teachOpen = async () => paymentsOpen() && tokensReady() && (await engine()) === "tokens";
+export const canSubscribe = async (me: { pay_test: boolean }) => (me.pay_test && canPay(me)) || teachOpen();
 export const setEngine = (e: Engine) => setConfig("teach_engine", e);
 
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");

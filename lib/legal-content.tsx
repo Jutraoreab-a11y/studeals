@@ -14,7 +14,7 @@ const H = ({ id, children }: { id?: string; children: ReactNode }) => (
 );
 const P = ({ children }: { children: ReactNode }) => <p className="mt-3">{children}</p>;
 const E = ({ k }: { k: keyof typeof EDITEUR }) => <>{EDITEUR[k] ?? <mark className="rounded bg-sticker px-1">à compléter avant l&apos;ouverture</mark>}</>;
-const UPDATED = "29 décembre 2026";
+const UPDATED = "31 décembre 2026";
 const EX = totals(20);
 
 const DATA: [string, string, string, string][] = [
