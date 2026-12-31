@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { euros } from "@/lib/format";
-import { MAX_PAGES, TEACH_PRICE, TEACH_QUOTA } from "@/lib/teach/commun";
+import { MAX_PAGES } from "@/lib/teach/commun";
 
 const GIVES = [
   ["Une note sur 20, avec sa marge", "Tu sais où tu en es avant le jour de l'examen."],
@@ -23,8 +22,8 @@ export function Corrections({ open }: { open: boolean }) {
             {GIVES.map(([t, d]) => <div key={t}><dt className="text-lg font-semibold">{t}</dt><dd className="text-ink-soft">{d}</dd></div>)}
           </dl>
           <div className="mt-10 rounded-3xl bg-white p-6">
-            <p><span className="font-display text-5xl font-extrabold">{euros(TEACH_PRICE)}</span> <span className="text-ink-soft">par mois</span></p>
-            <p className="mt-3 text-ink-soft">{TEACH_QUOTA} copies par mois, {MAX_PAGES} pages chacune. Sans engagement, tu résilies dans tes paramètres.</p>
+            <p className="font-display text-2xl font-extrabold">Un abonnement sans engagement</p>
+            <p className="mt-2 text-ink-soft">Des copies jusqu&apos;à {MAX_PAGES} pages. Tu vois le tarif avant de t&apos;abonner, et tu résilies dans tes paramètres.</p>
             {open
               ? <Link href="/auth/login?mode=inscription&next=%2Fteach" className="btn btn-main mt-5 w-full text-lg sm:w-auto">M&apos;abonner aux corrections</Link>
               : <p className="mt-5 font-semibold text-sticker">L&apos;abonnement ouvre bientôt.</p>}

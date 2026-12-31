@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const MENU = [["#etapes", "Comment ça marche"], ["#corrections", "Corrections"], ["#tarifs", "Tarifs"], ["#questions", "Questions"]];
+const MENU = [["#etapes", "Comment ça marche"], ["#corrections", "Corrections"], ["#questions", "Questions"]];
 
 /** En-tête des pages publiques : aucun lien vers l'espace client. */
 export function PublicHeader({ login = false, menu = false }: { login?: boolean; menu?: boolean }) {

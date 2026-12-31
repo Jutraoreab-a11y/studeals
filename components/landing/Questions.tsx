@@ -1,13 +1,11 @@
-import { euros } from "@/lib/format";
-import { MIN_PRICE, SELLER_PERCENT, SHIP_DAYS } from "@/lib/pricing";
-import { TEACH_PRICE, TEACH_QUOTA } from "@/lib/teach/commun";
+import { SHIP_DAYS } from "@/lib/pricing";
 
 const QA = [
   ["Quand le vendeur est-il payé ?", "Quand tu confirmes que tout va bien. En main propre, tu confirmes sur place. Si tu ne réponds pas et ne signales rien, la commande se termine toute seule après un délai écrit dans les conditions."],
   ["Et si l'objet n'arrive pas ou n'est pas le bon ?", `Tu signales le problème dans ta commande et l'argent reste bloqué le temps de l'examen. Si le vendeur n'a rien envoyé ni remis sous ${SHIP_DAYS} jours, tu es remboursé en totalité.`],
-  ["Combien coûte une annonce ?", `Publier est gratuit. Une commission de ${SELLER_PERCENT} % est retirée du prix seulement si l'objet est vendu. Le prix minimum est de ${euros(MIN_PRICE)}.`],
+  ["Est-ce que publier est payant ?", "Non, publier est gratuit. FIGO prend des frais seulement quand l'objet est vendu, à l'acheteur et au vendeur. Ils sont détaillés dans les conditions, et l'acheteur voit le total avant de payer."],
   ["Main propre ou colis ?", "Le vendeur propose, tu choisis. Pour un petit colis jusqu'à 1 kg, tu paies l'envoi en point relais et le vendeur imprime un bordereau déjà payé."],
-  ["Comment marche l'abonnement aux corrections ?", `Teach coûte ${euros(TEACH_PRICE)} par mois pour ${TEACH_QUOTA} copies. Tu ajoutes ton sujet et son corrigé, puis ta copie. Tu résilies quand tu veux et tu gardes l'accès jusqu'à la fin du mois payé.`],
+  ["Comment marche l'abonnement aux corrections ?", "Tu ajoutes ton sujet et son corrigé, puis ta copie. Tu reçois une note estimée et quoi travailler. L'abonnement est mensuel : tu résilies quand tu veux et tu gardes l'accès jusqu'à la fin du mois payé."],
   ["Qui peut s'inscrire ?", "Toute personne de 18 ans ou plus, à titre personnel. Les comptes professionnels sont refusés."],
 ] as const;
 
