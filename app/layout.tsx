@@ -7,9 +7,13 @@ import "./globals.css";
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
 const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument", display: "swap" });
 
+const title = "FIGO : petites annonces et corrections pour étudiants";
+const description = "Achète et vends entre étudiants dans ta ville : l'argent reste bloqué jusqu'à la réception. Et fais corriger tes copies d'examen avec Teach.";
 export const metadata: Metadata = {
-  title: "FIGO : les petites annonces des étudiants",
-  description: "Publie ton annonce dans ta ville, ou trouve ce qu'il te faut. Remise en main propre ou par colis, paiement bloqué jusqu'à réception.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title, description,
+  openGraph: { title, description, siteName: "FIGO", locale: "fr_FR", type: "website" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "FIGO" },
 };
 export const viewport: Viewport = { themeColor: "#0e0f22", width: "device-width", initialScale: 1, viewportFit: "cover" };

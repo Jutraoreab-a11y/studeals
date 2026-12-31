@@ -8,7 +8,7 @@ import { euros } from "@/lib/format";
 import { TEACH_PRICE, TEACH_QUOTA } from "@/lib/teach/commun";
 
 const GIVES = [
-  ["Tes annales au même endroit", "Énoncés, barèmes, corrigés et pièges des sept dernières sessions, par matière."],
+  ["Tes annales au même endroit", "Tu ajoutes tes sujets, leurs barèmes et leurs corrigés, rangés par matière et par session."],
   [`${TEACH_QUOTA} copies corrigées par mois`, "Tu photographies ta copie. Tu reçois une note estimée, un avis de jury et quoi travailler."],
   ["Ta courbe par matière", "Tu vois si tu te rapproches de 10, ou de 13."],
 ];

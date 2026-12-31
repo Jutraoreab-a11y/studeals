@@ -1,46 +1,25 @@
-// Section « 4 problèmes » juste après le héros : ce que veut le client, ses chances seul,
-// le délai et les sacrifices, et la réponse de FIGO à chacun. Fond sombre (charte FAUCON).
-const CSS = ".fq{--fq-acc:#ffe14d}.fq{background:#0a0b19;color:#f4f4f5;padding:72px 20px;font-family:inherit}.fq *{box-sizing:border-box}.fq-in{max-width:1120px;margin:0 auto}.fq-k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fq-acc);font-weight:700;margin:0}.fq h2{font-size:clamp(26px,3.4vw,38px);line-height:1.15;margin:10px 0 32px;color:#fff;font-weight:700;max-width:760px}.fq-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.fq-c{background:#1a1c38;border:1px solid #30335c;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}.fq-n{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#fff}.fq-n span{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--fq-acc);color:#0b0b10;font-size:13px}.fq-p{font-size:14px;line-height:1.55;color:#a8abd4;margin:0}.fq-r{margin:auto 0 0;padding-top:14px;border-top:1px solid #30335c;font-size:14px;line-height:1.55;color:#f4f4f5}.fq-r b{color:var(--fq-acc)}";
-const TITRE = "Ce que tu veux, et ce que ça coûte d'y arriver seul.";
-const CARTES = [
-  {
-    t: "Ce que tu veux",
-    p: "T'équiper ou vider ta chambre sans y laisser ton budget du mois.",
-    r: "des annonces d'étudiants, rangées par ville et par catégorie.",
-  },
-  {
-    t: "Tes chances d'y arriver seul",
-    p: "Sur les grandes plateformes, ton annonce se noie au milieu des professionnels.",
-    r: "ici, on ne parle que de ce qui sert à un étudiant.",
-  },
-  {
-    t: "Le délai",
-    p: "Des jours à chercher, des messages sans réponse, une rentrée qui approche.",
-    r: "tu crées une alerte et tu es prévenu dès que l'objet apparaît dans ta ville.",
-  },
-  {
-    t: "Les sacrifices",
-    p: "Payer d'avance un inconnu, ou acheter neuf et bien trop cher.",
-    r: "ton argent reste bloqué, et le vendeur est payé seulement quand tu as bien reçu.",
-  },
+/** Quatre problèmes de l'étudiant et la réponse de FIGO à chacun, juste après le haut de page. */
+const CARDS = [
+  { title: "Ce que tu veux", problem: "T'équiper ou vider ta chambre sans y laisser ton budget du mois.", answer: "Des annonces d'étudiants, triées par ville et par catégorie." },
+  { title: "Tes chances, seul", problem: "Sur les grandes plateformes, ton annonce se noie au milieu des professionnels.", answer: "Ici, les comptes professionnels sont refusés." },
+  { title: "Le délai", problem: "Des jours à chercher et des messages sans réponse, alors que la rentrée approche.", answer: "Tu crées une alerte. Tu es prévenu quand l'objet arrive dans ta ville." },
+  { title: "Les sacrifices", problem: "Payer d'avance un inconnu, ou acheter neuf et trop cher.", answer: "Ton argent reste bloqué tant que la commande n'est pas terminée." },
 ];
 
 export default function Promesse() {
   return (
-    <section className="fq" aria-labelledby="fq-titre">
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      <div className="fq-in">
-        <p className="fq-k">Le problème</p>
-        <h2 id="fq-titre">{TITRE}</h2>
-        <div className="fq-g">
-          {CARTES.map((c, i) => (
-            <div className="fq-c" key={c.t}>
-              <div className="fq-n"><span>{i + 1}</span>{c.t}</div>
-              <p className="fq-p">{c.p}</p>
-              <p className="fq-r"><b>Avec FIGO :</b> {c.r}</p>
-            </div>
+    <section aria-labelledby="promesse" className="bg-night">
+      <div className="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24">
+        <h2 id="promesse" className="font-display max-w-[20ch] text-balance text-3xl font-extrabold leading-tight md:text-5xl">Ce que ça te coûte de chercher seul</h2>
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {CARDS.map((c) => (
+            <li key={c.title} className="flex flex-col rounded-3xl bg-white p-6">
+              <h3 className="font-display text-xl font-extrabold">{c.title}</h3>
+              <p className="mt-3 text-ink-soft">{c.problem}</p>
+              <p className="mt-auto pt-6 font-semibold"><span className="block text-sm text-sticker">Avec FIGO</span>{c.answer}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

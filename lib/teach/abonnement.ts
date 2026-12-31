@@ -22,6 +22,18 @@ async function testCoupon() {
   throw new Error("réduction d'essai inutilisable");
 }
 
+/** Un seul produit « FIGO Teach » dans Stripe, réutilisé par chaque abonnement. */
+const PRODUCT = "figo_teach";
+async function teachProduct() {
+  try { await stripe.products.retrieve(PRODUCT); }
+  catch (e) {
+    if ((e as { code?: string }).code !== "resource_missing") throw e;
+    await stripe.products.create({ id: PRODUCT, name: "FIGO Teach, abonnement mensuel", description: "Correction de copies d'examen et suivi des notes" })
+      .catch((x) => { if ((x as { code?: string }).code !== "resource_already_exists") throw x; }); // deux personnes au même instant
+  }
+  return PRODUCT;
+}
+
 type Me = Pick<UserProfile, "id" | "email" | "is_admin" | "pay_test">;
 /** TEST100 donne un vrai mois d'accès : réservé aux comptes d'essai et à l'administrateur, même avant l'ouverture. */
 export const canTestTeach = (me: Me) => me.is_admin || me.pay_test;
@@ -44,14 +56,14 @@ export async function subscribe(me: Me, code?: string) {
   if (subActive(old) || old?.status === "past_due") throw new SubError("Tu es déjà abonné à Teach.");
   if (old?.session_id) await stripe.checkout.sessions.expire(old.session_id).catch(() => undefined);
 
-  const coupon = test ? await testCoupon() : null;
+  const [product, coupon] = await Promise.all([teachProduct(), test ? testCoupon() : null]);
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
     locale: "fr",
     allowed_payment_method_types: ["card"],
     client_reference_id: me.id,
     ...(old?.stripe_customer_id ? { customer: old.stripe_customer_id } : { customer_email: me.email ?? undefined }),
-    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(TEACH_PRICE), recurring: { interval: "month" }, product_data: { name: "FIGO Teach, abonnement mensuel" } } }],
+    line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: cents(TEACH_PRICE), recurring: { interval: "month" }, product } }],
     ...(coupon ? { discounts: [{ coupon }], payment_method_collection: "if_required" } : {}),
     metadata: { teach_user: me.id, essai: test ? "oui" : "non" },
     subscription_data: { metadata: { teach_user: me.id, essai: test ? "oui" : "non" } },
